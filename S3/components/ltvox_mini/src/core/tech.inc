@@ -320,6 +320,7 @@ static int en_compound(char *key, int n, const char **rest, const char *end){
 static int english(S64Tts *t, const char *p, const char *end){
     const char *begin = p;
     while(p < end){
+        s64_at(&t->work.front.controls,p);
         if(letter(*p)){
             char *key = t->work.front.word;
             int n = 0, upper = 1;

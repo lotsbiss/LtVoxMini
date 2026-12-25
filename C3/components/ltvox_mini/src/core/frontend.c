@@ -7,11 +7,13 @@ static int add(S64Tts *t,unsigned raw){
     if(t->count>=S64_MAX_IDS)return S64_ELIMIT;
     int id=s64_model_id(&t->voice,raw);
     if(id<0)return S64_EPHONE;
+    t->control[t->count]=t->work.front.controls.value;
     t->ids[t->count++]=(uint16_t)id;
     return 0;
 }
 static int dial_join(S64Tts *t){
     if(t->count>=S64_MAX_IDS)return S64_ELIMIT;
+    t->control[t->count]=t->work.front.controls.value;
     t->ids[t->count++]=S64_DIAL_JOIN;
     return 0;
 }
@@ -51,9 +53,23 @@ static int pin_start(const char *p,int expanded){
     return expanded && *p=='[' && p[1]=='*' && p[2]=='#';
 }
 #endif
-extern int ltmini_prepare(void *,size_t,const char *,size_t,const char **);
+extern int ltmini_prepare(void *,size_t,const char *,size_t,const char **,LtControls *);
 int s64_encode(S64Tts *t,const char *text){
     if(!text||!t)return S64_ETEXT;
+    S64Text *f=&t->work.front;
+    if(strchr(text,'[')){
+        size_t used,bytes=strlen(text);
+        s64_strip(&f->controls,f->clean,text,bytes,0,&used);
+        if(used<bytes)return S64_ELIMIT;
+        text=f->clean;
+    }else{
+        f->controls.count=f->controls.next=f->controls.value=0;
+    }
+    return s64_encode_clean(t,text);
+}
+int s64_encode_clean(S64Tts *t,const char *text){
+    LtControls *ctrl=&t->work.front.controls;
+    t->work.front.han_start=NULL;
     int has_han=0,has_measure=0,has_latin=0,has_symbol=0,needs_unicode=0;
     t->work.front.mode=t->text_mode;
     for(const char *p=text;*p;){
@@ -87,14 +103,19 @@ int s64_encode(S64Tts *t,const char *text){
 #endif
     if(expand){
         S64Text *front=&t->work.front;
-        int rc=ltmini_prepare(front->normalized,sizeof(front->normalized),text,strlen(text),&p);
+        int rc=ltmini_prepare(front->normalized,sizeof(front->normalized),text,strlen(text),&p,ctrl);
         if(rc<0)return rc==-4?S64_ELIMIT:rc==-5?S64_ECHAR:S64_ETEXT;
     }
+    ctrl->base=p;
+    ctrl->next=0;
+    s64_at(ctrl,p);
     t->count=0;TRY(add(t,1));
     while(*p){
+        s64_at(ctrl,p);
         uint32_t cp=0;int k=utf(p,&cp);
 #ifdef LT_CN7
         if(han(cp)||pin_start(p,expand)){
+            t->work.front.han_start=p;
             int n=0;
             while(*p){
                 unsigned pin=0;
@@ -113,6 +134,7 @@ int s64_encode(S64Tts *t,const char *text){
                 t->work.front.pinned[n]=(uint16_t)pin;
 #else
         if(han(cp)){
+            t->work.front.han_start=p;
             int n=0;
             while(*p&&(k=utf(p,&cp))>0&&han(cp)){
                 if(n>=S64_ZH_RUN)return S64_ELIMIT;
@@ -134,7 +156,10 @@ int s64_encode(S64Tts *t,const char *text){
             if(!expand){TRY(mixed_run(t,text,start,&p,eng,has_han));}
             else if(eng){TRY(english(t,start,p));}
             else for(const char *it=start;it<p;it++){
-                if(strchr(".,!?;:",(unsigned char)*it))TRY(pause_id(t));
+                if(strchr(".,!?;:",(unsigned char)*it)){
+                    s64_at(ctrl,it);
+                    TRY(pause_id(t));
+                }
             }
         }
     }

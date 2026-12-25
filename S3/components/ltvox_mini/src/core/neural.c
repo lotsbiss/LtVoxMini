@@ -19,6 +19,26 @@ typedef struct {const int8_t *q; const uint8_t *s; const LtSpeaker *v;} Model;
 /* Reuse the renderer's exp2/log2 kernels. */
 int s64_duration(int32_t ld,uint32_t speed_q16);
 int32_t s64_log_duration(unsigned d);
+#ifdef LTVOX_MINI_WEB
+extern void mini_web_anchor(unsigned end_hop,unsigned end_of_segment);
+#endif
+
+static inline uint32_t phone_speed(uint16_t c,uint32_t fallback){
+    unsigned level=c&LT_SPEED_MASK;
+    if(!level)return fallback;
+    --level;
+    unsigned factor=level<=15?90+4*level:75+5*level;
+    return (factor*65536u+75u)/150u;
+}
+
+static unsigned pause_hops(unsigned hops,uint16_t c,uint32_t fallback){
+    static const uint16_t percent[]={10,20,34,52,74,100,130,165,205,250,300};
+    unsigned level=c>>LT_PAUSE_SHIFT;
+    uint32_t scale=level?(percent[level-1]*65536u+50u)/100u:fallback;
+    if(scale==S64_SPEED_ONE)return hops;
+    unsigned scaled=(unsigned)(((uint64_t)hops*scale+32768u)>>16);
+    return scaled?scaled:1;
+}
 
 static inline int32_t clamp32(int64_t v){
     return v>INT32_MAX?INT32_MAX:v<INT32_MIN?INT32_MIN:(int32_t)v;
@@ -579,7 +599,8 @@ static int MINI_HOT render_batch(S64Tts *t,Model m,FrameBatch *batch,unsigned pa
 #endif
         int status = pack_controls(s->h);
         if (status) return status;
-        int rc=s64_render_span(t,write,arg,batch->steps[i]);
+        t->render_pitch=(int8_t)((int)(batch->steps[i]>>2)-5);
+        int rc=s64_render_span(t,write,arg,batch->steps[i]&3u);
         if(rc)return rc;
     }
     return 0;
@@ -712,13 +733,17 @@ int s64_synth(S64Tts *t, uint32_t speed, S64Write write, void *arg) {
             curve = rcolor[rhotic-1];
             duration = adapt_add(duration, curve[2*H]*16384);
         }
-        int ticks = s64_duration(duration, speed);
+        uint16_t control=t->control[i];
+        int ticks = s64_duration(duration, phone_speed(control,speed));
         if (ticks <= 0) return S64_ENET;
 #ifdef LT_CN51
         if (voice && voice->repeat_enabled == 2)
             ticks = digit_frames(t, voice, ticks, i, dial_start, dial_limit);
 #endif
         unsigned hops = (unsigned)ticks;
+        if(tag==3)hops=pause_hops(hops,control,t->pause_q16);
+        unsigned tone_level=(control>>LT_TONE_SHIFT)&15u;
+        unsigned pitch=tone_level?tone_level-1:(unsigned)(t->pitch+5);
         int32_t length = s64_log_duration(hops);
         ToneInput tone = {0};
         if (voice && voice->tone_enabled) tone = tone_input(t, (int)i, length);
@@ -734,7 +759,9 @@ int s64_synth(S64Tts *t, uint32_t speed, S64Write write, void *arg) {
              * hops. Both end on hops-1. Start the first phone at zero. */
             unsigned anchor = origin + 2*k + 1 - (hops & 1);
             if (!(i | k)) anchor = 0;
-            batch.delay[s->clock % (LT_RENDER_DELAY+1)] = (uint8_t)(anchor-last);
+            // Spacing is 0..3 hops. Carry the pitch code in the same
+            // delayed byte so queued predictions retain their own pitch.
+            batch.delay[s->clock % (LT_RENDER_DELAY+1)] = (uint8_t)((pitch<<2)|(anchor-last));
             last = anchor;
             if (voice && voice->tone_enabled) {
                 int32_t value = tone_at(voice, tone, a);
@@ -754,6 +781,9 @@ int s64_synth(S64Tts *t, uint32_t speed, S64Write write, void *arg) {
             if (rc) return rc;
         }
         origin += hops;
+#ifdef LTVOX_MINI_WEB
+        mini_web_anchor(origin,i+1==t->count);
+#endif
     }
 
     for (unsigned pad = 1; pad <= LT_RENDER_DELAY; ++pad) {

@@ -56,7 +56,8 @@
 <section class="tune" aria-label="语音调节">
 <div class="row">
 <h2><button id="readCtl" aria-haspopup="dialog" title="查看读音标记用法">读音控制<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01"/></svg></button></h2>
-<button id="resetTune" type="button" title="恢复默认语速和音量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>恢复默认</button>
+<button id="tuneTags" type="button" aria-haspopup="dialog" title="在文稿中插入语速、音调、停顿或复位标签"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4H3v16h3m12-16h3v16h-3M8 12h8m-4-4v8"/></svg>调节标签</button>
+<button id="resetTune" type="button" title="恢复默认语速、音调、停顿和音量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>恢复默认</button>
 </div>
 <div class="readings" role="group" aria-label="读音标记">
 <button data-quick="cn" title="32 读三十二" style="--ink:#158561"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12M6 12h13M4 18h17"/></svg>中文数值</button>
@@ -69,12 +70,10 @@
 <div class="slots" role="group" aria-label="朗读参数">
 <div class="controlLine"><label for="speed">语速</label><small>0.50–2.00×</small><button id="speedValue" title="恢复 1.00 倍速" aria-label="恢复原速">1.00×</button>
 <input id="speed" type="range" min="50" max="200" step="5" value="100" title="双击恢复原速"></div>
-<template id="extraControls">
 <div class="controlLine"><label for="pitch">音调</label><small>−5 至 +5</small><button id="pitchValue" title="恢复原调" aria-label="恢复原调">0 半音</button>
 <input id="pitch" type="range" min="-5" max="5" step="1" value="0" title="双击恢复原调"></div>
 <div class="controlLine"><label for="pause">停顿</label><small>0.10–3.00×</small><button id="pauseValue" title="恢复默认停顿" aria-label="恢复默认停顿">1.00×</button>
 <input id="pause" type="range" min="10" max="300" step="10" value="100" title="双击恢复默认停顿"></div>
-</template>
 <div class="controlLine"><label for="vol">音量</label><small>仅播放</small><button id="volValue" title="恢复 100% 音量" aria-label="恢复播放音量">100%</button>
 <input id="vol" type="range" min="0" max="100" value="100" title="双击恢复播放音量"></div>
 </div></section>
@@ -105,12 +104,27 @@
 <p>页面内嵌 WebAssembly 引擎、共享声学模型、三份声线参数和发音词库。文本和音频均在本机处理。每次最多输入 3,000 个 UTF-16 码元，音频最长 5 分钟。</p>
 <p>用 [01]、[02]、[03] 或【01】、【02】、【03】指定说话人。点单声线可用同一声音朗读全文。去掉声线标签后，可以依次试听三条声线。选中数字或汉字，点“读音控制”查看标记用法。</p>
 <p>合成耗时是浏览器生成本段音频的用时，包含 PCM 整理和校验，不含模型加载、排队与播放。复用已合成音频时保留原次数据。实时率为合成耗时与音频时长之比。网页数据只反映当前设备与浏览器的性能。</p>
-<p>朗读时可实时调节语速。新音频准备好后，会从对应的发音位置接着播放。点数值可恢复单项默认值。下载的 WAV 按最后的语速合成全文，音量只影响试听。</p>
+<p>朗读时可以调节语速、音调和停顿，新音频会从当前发音位置接着播放。点数值可恢复单项默认值。下载的 WAV 按最后的滑块设置和文稿中的标签合成全文，音量只影响试听。</p>
+<p>“调节标签”可以在句中设置语速 [s0]–[s30]、音调 [t0]–[t10] 和停顿 [p0]–[p10]。标签只覆盖对应的滑块设置，持续到下一次同项修改。[r] 恢复这三项的滑块值，保留声线和语言优先级。</p>
 <details class="notices">
  <summary>第三方许可与来源</summary>
  <p>LtVox-NOTICE.txt 是上游 LtVox 项目的归属声明。当前组件的文件和配置见 ORIGIN.md。</p>
  <pre>@@NOTICES@@</pre>
 </details>
+</dialog>
+<dialog id="tuneDlg" aria-labelledby="tuneTitle">
+ <div class="heading"><h2 id="tuneTitle">调节标签</h2><button id="tuneClose" aria-label="关闭调节标签"><svg><use href="#close"/></svg></button></div>
+ <p>可手写标签或点击插入。各项独立生效，直到下次修改或复位。</p>
+ <div class="tuneTags">
+  <button data-tune="[s21]"><b>语速</b><code>[s21]</code><small>1.20 倍速<span>[s0]–[s30]</span></small></button>
+  <button data-tune="[t7]"><b>音调</b><code>[t7]</code><small>升 2 半音<span>[t0]–[t10]</span></small></button>
+  <button data-tune="[p7]"><b>停顿</b><code>[p7]</code><small>1.65 倍时长<span>[p0]–[p10]</span></small></button>
+  <button data-tune="[r]"><b>复位</b><code>[r]</code><small>恢复三项滑块值</small></button>
+ </div>
+ <h2>组合示例</h2>
+ <p id="tunePreview"></p>
+ <button id="applyTune">插入示例</button>
+ <p id="tuneError" role="alert"></p>
 </dialog>
 <dialog id="pronDlg" aria-labelledby="pronTitle">
  <div class="heading"><h2 id="pronTitle">读音控制</h2><button id="pronClose" aria-label="关闭读音控制"><svg><use href="#close"/></svg></button></div>

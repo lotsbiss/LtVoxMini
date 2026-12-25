@@ -13,6 +13,10 @@ typedef esp_err_t (*ltvox_mini_output_t)(void *user,const int16_t *pcm,size_t sa
  * Audio storage is valid only during the callback. Return nonzero to cancel. */
 esp_err_t ltvox_mini_init(void);
 esp_err_t ltvox_mini_deinit(void);
+/* Inline [s0]..[s30] set absolute rate (0.6x/1x/1.5x at 0/15/30),
+ * [t0]..[t10] shift by -5..+5 semitones, [p0]..[p10] scale existing
+ * pauses. [r] restores this call's speed, pitch and pauses, not its voice.
+ * Place controls between words or syllables. They last for this call only. */
 esp_err_t ltvox_mini_say(const char *text,unsigned voice,uint32_t speed_q16,
                          ltvox_mini_output_t output,void *user);
 /* Payload sizes of the two internal allocations, excluding heap overhead. */

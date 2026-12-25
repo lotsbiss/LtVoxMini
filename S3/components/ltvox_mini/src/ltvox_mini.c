@@ -50,56 +50,11 @@ static int emit(void *arg, const int16_t *pcm, unsigned samples)
     return 0;
 }
 
-// Parse only whole voice tags. A tag never changes the next request.
-static unsigned voice_tag(const char *p)
-{
-    if (p[0] == '[' && p[1] == '0' && p[2] >= '1' && p[2] <= '3' && p[3] == ']') return 4;
-    if (!strncmp(p, "【0", 4) && p[4] >= '1' && p[4] <= '3' && !strncmp(p + 5, "】", 3)) return 8;
-    return 0;
-}
-
-static int say_parts(request_t *req)
-{
-    const char *p = req->text;
-    unsigned voice = req->voice, language = 0;
-    bool spoken = false;
-    while (*p) {
-        unsigned tag = voice_tag(p);
-        if (tag) {
-            voice = p[tag == 4 ? 2 : 4] - '0';
-            p += tag;
-            continue;
-        }
-        const char *end = p;
-        while (*end && !voice_tag(end)) ++end;
-        while (p < end && strchr(" \t\r\n", *p)) ++p;
-        // A language switch can precede a voice switch with no spoken text.
-        while (end - p >= 5 && (!memcmp(p,"[*us]",5) || !memcmp(p,"[*zh]",5))) {
-            language = p[2]=='u' ? 2 : 1;
-            p += 5;
-            while (p < end && strchr(" \t\r\n", *p)) ++p;
-        }
-        if (p != end) {
-            context->speaker = &ltvox_mini_voices[voice - 1];
-#ifdef LTVOX_MINI_MIDPOINT
-            context->speaker_index = (uint8_t)(voice - 1);
-#endif
-#ifdef LTVOX_MINI_RESIDUAL03
-            context->residual03 = voice == 3;
-#endif
-            int rc = s64_say_scoped(context, p, (size_t)(end - p), req->speed, emit, req, &language);
-            if (rc != S64_OK) return rc;
-            spoken = true;
-        }
-        p = end;
-    }
-    return spoken ? S64_OK : S64_ETEXT;
-}
-
 static esp_err_t synthesize(request_t *req)
 {
     req->last_yield = esp_timer_get_time();
-    int rc = say_parts(req);
+    int rc = s64_say_text(context, req->text, ltvox_mini_voices, req->voice,
+                          req->speed, 0, S64_SPEED_ONE, emit, req);
     switch (rc) {
     case S64_OK:     return ESP_OK;
     case S64_ESTOP:  return req->result;

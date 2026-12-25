@@ -46,26 +46,16 @@ function createEngine(data) {
     if(!Number.isFinite(speed) || speed<.5 || speed>2 ||
        !Number.isInteger(pitch) || Math.abs(pitch)>5 ||
        !Number.isFinite(pause) || pause<.1 || pause>3 ||
-       api.tune(pitch,Math.round(pause*65536))) throw Error('请检查朗读参数。');
-    parts=[]; total=0; anchors=[0]; segmentStart=0;
-    let priority="";
-    const pieces=text.split(/(\[0[123]\]|【0[123]】)/g);
-    for(let i=0;i<pieces.length;i++) {
-      if(i%2){voice=Number(pieces[i][2]);continue;}
-      const run=pieces[i].replace(/^[ \t\r\n]+/,'');
-      if(!run)continue;
-      if (/^(?:\[\*(?:zh|us)\]\s*)+$/i.test(run)){
-        priority=run.trim().slice(-5);
-        continue;
-      }
-      const bytes=encode.encode(priority+run);
-      for (const tag of run.matchAll(/\[\*(zh|us)\]/ig)) priority=tag[0];
-      if(bytes.length>12288) throw Error(errors[3]);
-      heap.set(bytes,api.text_ptr());
-      const rc=api.say(bytes.length,Number(voice),Math.round(speed*65536));
-      if(rc)throw Error(errors[-rc]||'合成出错，请换一句试试。');
-      if(segmentStart!==total)throw Error('音频进度标记与合成长度不匹配。');
-    }
+       !Number.isInteger(voice) || voice<1 || voice>3) throw Error('请检查朗读参数。');
+    if(typeof text!=='string'||!text.trim())throw Error(errors[2]);
+    if(text.includes('\0'))throw Error(errors[4]);
+    const bytes=encode.encode(text);
+    if(bytes.length>12288)throw Error(errors[3]);
+    parts=[];total=0;anchors=[0];segmentStart=0;
+    heap.set(bytes,api.text_ptr());
+    const rc=api.say(bytes.length,voice,Math.round(speed*65536),pitch,Math.round(pause*65536));
+    if(rc)throw Error(errors[-rc]||'合成出错，请换一句试试。');
+    if(segmentStart!==total)throw Error('音频进度标记与合成长度不匹配。');
     if(!total)throw Error(errors[2]);
     const samples=new Int16Array(total);
     let off=0;

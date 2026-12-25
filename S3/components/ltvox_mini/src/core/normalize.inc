@@ -5,6 +5,7 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
+#include "controls.h"
 
 
 namespace {
@@ -40,6 +41,7 @@ struct Normalizer {
     bool mini;
     int priority=0; // 0 auto-zh, 1 explicit zh, 2 explicit us
     int nout,err;
+    LtControls *controls=nullptr;
     Normalizer(C *s,C *o,C *tmp,int cap,int outcap,bool small):
         src(s),norm(o),zhbuf(tmp),MAXC(cap),COUNT(outcap),mini(small),nout(0),err(0){}
     int decode(const char*,size_t);
@@ -60,6 +62,7 @@ struct Normalizer {
 int Normalizer::decode(const char* p,size_t n){
     int pos=0;
     for(size_t i=0;i<n;){
+        if(controls)s64_move(controls,(unsigned)i,(unsigned)pos);
         I v=B(p[i++]);int extra=0;
         if(v>=128){
             if(v<194||v>244)return -2;
@@ -89,6 +92,10 @@ int Normalizer::decode(const char* p,size_t n){
         if(v==0xffe5)v=0xa5;
         if(pos>=MAXC)return -4;
         src[pos++]=C(v);
+    }
+    if(controls){
+        s64_move(controls,(unsigned)n,(unsigned)pos);
+        controls->next=0;
     }
     src[pos]=src[pos+1]=0;
     return pos;
@@ -449,6 +456,7 @@ static int supplied_py(Normalizer &q,int i,int n){
     if(lo>=count||ltm_py_key[lo]!=code)return -2;
     unsigned v=ltm_py_base[lo]|((s[j]-'0')<<12);
     // Only internal normalized input accepts this shape. A raw [*#...] is rejected.
+    if(q.controls)s64_move(q.controls,(unsigned)(j+2),(unsigned)q.nout);
     q.literal("[*#");
     for(int shift=12;shift>=0;shift-=4)q.put("0123456789abcdef"[(v>>shift)&15u]);
     q.put(']');
@@ -473,6 +481,7 @@ static int number_tag(const C* s,int i,int n,int &a){
 }
 static int tagged_number(Normalizer& q,int a,int n,int mode){
     const C* s=q.src;
+    if(q.controls)s64_move(q.controls,(unsigned)a,(unsigned)q.nout);
     const bool sign=in(s[a],u"+-");
     const int start=a+int(sign),first=0;
     int stop=readnum(s,start,n);
@@ -567,6 +576,7 @@ int Normalizer::normal(int n){
     bool explicitUS=priority==2;
     bool enrun=pure;
     for(int i=0;i<n&&!err;){
+        if(controls)s64_move(controls,(unsigned)i,(unsigned)nout);
         C c=src[i],prev=i?src[i-1]:0;
         if(white(c)){
             int j=skipspace(src,i,n);
@@ -796,6 +806,10 @@ int Normalizer::normal(int n){
         ++i;
     }
     while(nout&&white(norm[nout-1]))--nout;
+    if(controls){
+        s64_move(controls,(unsigned)n,(unsigned)nout);
+        controls->next=0;
+    }
     norm[nout]=norm[nout+1]=0;
     return err?err:nout;
 }

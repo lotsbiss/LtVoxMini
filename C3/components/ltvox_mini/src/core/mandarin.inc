@@ -180,6 +180,11 @@ static void context(const S64View *v,S64Text *s,int len){
 }
 static int chinese(S64Tts *t,int len){
     S64Text *s=&t->work.front;
+#ifdef LT_CN7
+    /* Unit names and digits synthesized by mixed_run have no source
+     * reading markers. Their scratch may still contain decoder data. */
+    if(!s->han_start)memset(s->pinned,0,(size_t)len*sizeof(s->pinned[0]));
+#endif
     memset(s->flags,0,(size_t)len);
     for(int layer=0;layer<=1;layer++){
         for(int i=0;i<len;){
@@ -195,7 +200,16 @@ static int chinese(S64Tts *t,int len){
         }
     }
     context(&t->voice,s,len);
+    /* Bind both phones of a syllable after all context, sandhi and
+       reading overrides have been resolved on the unbroken word. */
+    const char *at=s->han_start;
+    s->han_start=NULL;
     for(int i=0;i<len;i++){
+        if(at && s->controls.next<s->controls.count){
+            s64_at(&s->controls,at);
+            if(*at=='[')at+=8; /* validated internal [*#hhhh] */
+            at+=3;             /* U+4E00..U+9FFF */
+        }
         if(s->flags[i]&2)continue;
         S64Phones p=s->py[i];
         if(p.initial)TRY(add(t,6u*p.initial));

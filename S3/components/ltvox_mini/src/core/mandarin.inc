@@ -148,7 +148,14 @@ static int chinese(S64Tts *t,int len){
         }
     }
     context(&t->voice,s,len);
+    // The Mandarin pass still sees the entire phrase. Pin records precede
+    // one three-byte BMP character and have a fixed eight-byte spelling.
+    const char *at=s->han_start;
     for(int i=0;i<len;i++){
+        if(at && s->controls.next<s->controls.count){
+            s64_at(&s->controls,at);
+            at+=s->pinned[i]?11:3;
+        }
         if(s->flags[i]&2)continue;
         S64Phones p=s->py[i];
         if(p.initial)TRY(add(t,6u*p.initial));

@@ -4,6 +4,7 @@
 #include "s64_flash.h"
 #include "width.h"
 #include "adapter.h"
+#include "controls.h"
 #ifdef _MSC_VER
 #define __attribute__(x)
 #endif
@@ -68,7 +69,11 @@ typedef struct {
 
 typedef struct {
     unsigned mode;
-    uint16_t normalized[6144];
+    /* Normalization and synthesis use the same transient arena. */
+    uint16_t normalized[3850];
+    LtControls controls;
+    const char *han_start;
+    char clean[LT_TEXT_BYTES+1];
     uint16_t han[S64_ZH_RUN];
 #ifdef LT_CN7
     uint16_t pinned[S64_ZH_RUN];
@@ -92,12 +97,16 @@ typedef struct {
     unsigned text_mode;
 #endif
     uint16_t ids[S64_MAX_IDS];
+    uint16_t control[S64_MAX_IDS]; /* Per-phone level + 1, zero inherits defaults. */
     union { S64Stream net; S64Text front; } work;
 } S64Tts;
+_Static_assert(sizeof(S64Text)<=sizeof(S64Stream),"frontend exceeds the stream arena");
 enum { S64_OK=0, S64_EVOICE=-1, S64_ETEXT=-2, S64_ELIMIT=-3, S64_ECHAR=-4,
        S64_EPHONE=-5, S64_ENET=-6, S64_ESTOP=-7 };
 int s64_init(S64Tts *t,const void *blob,size_t size);
 int s64_encode(S64Tts *t,const char *utf8);
+/* Caller has populated work.front.controls in clean UTF-8 coordinates. */
+int s64_encode_clean(S64Tts *t,const char *utf8);
 int s64_synth(S64Tts *t,uint32_t speed_q16,S64Write emit,void *user);
 int s64_say(S64Tts *t,const char *utf8,uint32_t speed_q16,S64Write emit,void *user);
 int s64_render_span(S64Tts *t,S64Write emit,void *user,unsigned hops);

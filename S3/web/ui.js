@@ -386,24 +386,14 @@ seek.oninput=()=>{
   stop();offset=seconds()*Number(seek.value)/1000;
   if(running&&offset<seconds())playReady();else{rest='已暂停';display(rest);draw()}
 };
-// Keep the extra sliders out of the live DOM until firmware support ships.
-const enableProsody=false;
-if(enableProsody){
-  const extra=$('extraControls');
-  extra.parentElement.classList.add('extended');
-  extra.replaceWith(extra.content);
-}
-const knobs=enableProsody?['speed','pitch','pause','vol']:['speed','vol'];
+const knobs=['speed','pitch','pause','vol'];
 function readControls(){
   speed=Number($('speed').value)/100;
-  pitch=enableProsody?Number($('pitch').value):0;
-  pause=enableProsody?Number($('pause').value)/100:1;
+  pitch=Number($('pitch').value);
+  pause=Number($('pause').value)/100;
   const volume=Number($('vol').value);
-  const values={speed:speed.toFixed(2)+'×',vol:volume+'%'};
-  if(enableProsody){
-    values.pitch=(pitch>0?'+':'')+pitch+' 半音';
-    values.pause=pause.toFixed(2)+'×';
-  }
+  const values={speed:speed.toFixed(2)+'×',vol:volume+'%',
+    pitch:(pitch>0?'+':'')+pitch+' 半音',pause:pause.toFixed(2)+'×'};
   knobs.forEach(name=>{
     const input=$(name);
     input.style.setProperty('--progress',100*(input.value-input.min)/(input.max-input.min)+'%');
@@ -468,6 +458,29 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();toggle();
   } else if(e.key==='Escape'){if(source||intent||trioActive)rewind();}
 });
+const tuneDlg=$('tuneDlg');
+$('tuneTags').onclick=()=>{
+  const start=text.selectionStart,end=text.selectionEnd;
+  const selected=text.value.slice(start,end);
+  const sample='[s21][t7][p7]'+(selected||'准备好了吗？我们出发吧！')+'[r]';
+  $('tunePreview').textContent=sample;
+  $('tuneError').textContent='';
+  $('applyTune').textContent=selected?'应用到所选文字':'插入示例';
+  function insert(value,limit){
+    if(text.value.length+value.length-(limit-start)>text.maxLength){
+      $('tuneError').textContent='文本太长，请先缩短。';return;
+    }
+    tuneDlg.close();
+    text.setRangeText(value,start,limit,'end');
+    text.focus();
+    // Adding a tuning tag must not change the selected voice or tag mode.
+    index=-1;trioActive=false;refresh(false,250);
+  }
+  for(const b of all('[data-tune]'))b.onclick=()=>insert(b.dataset.tune,start);
+  $('applyTune').onclick=()=>insert(sample,end);
+  tuneDlg.showModal();
+};
+$('tuneClose').onclick=()=>tuneDlg.close();
 let insertPoint=0;
 const pron=$('pronDlg'), pinInput=$('pinInput');
 $('readCtl').onclick=()=>{
@@ -533,6 +546,7 @@ function openLibrary(which){
 $('library').onclick=()=>openLibrary(group);
 $('dismiss').onclick=()=>$('libraryDlg').close();
 for(const dialog of all('dialog'))dialog.onclick=e=>{
+  if(e.target!==dialog||!e.detail)return;
   const r=e.currentTarget.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close();
 };

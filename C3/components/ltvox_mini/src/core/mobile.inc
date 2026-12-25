@@ -63,6 +63,7 @@ static int say_mobile(S64Tts *t,const uint8_t *digits,int offset,int en){
 static int plain_run(S64Tts *t,const char *start,const char *end,int eng){
     if(eng)return english(t,start,end);
     while(start<end){
+        s64_at(&t->work.front.controls,start);
         uint32_t c=0;
         int k=utf(start,&c);
         if(tel_digit(c)>=0){
@@ -92,6 +93,7 @@ static int mixed_run(S64Tts *t,const char *lo,const char *start,const char **aft
             const char *q=tel_number(start,end,d,&cc);
             if(q){
                 TRY(plain_run(t,span,start,eng));
+                s64_at(&t->work.front.controls,start);
                 TRY(say_mobile(t,d,cc,latin&&!han_context));
                 span=start=q;last_digit=1;continue;
             }
@@ -101,6 +103,7 @@ static int mixed_run(S64Tts *t,const char *lo,const char *start,const char **aft
             const char *q=unit_word(start,end,&label);
             if(q&&lower(q[-1])=='z'){
                 TRY(plain_run(t,span,start,eng));
+                s64_at(&t->work.front.controls,start);
                 int n=0;
                 while(*label)t->work.front.han[n++]=*label++;
                 TRY(chinese(t,n));
@@ -111,7 +114,9 @@ static int mixed_run(S64Tts *t,const char *lo,const char *start,const char **aft
             ZNumber z;
             const char *q=znumeric(lo,start,end,latin,han_context,&z);
             if(q){
-                TRY(plain_run(t,span,start,eng));TRY(zsay(t,&z,after));
+                TRY(plain_run(t,span,start,eng));
+                s64_at(&t->work.front.controls,start);
+                TRY(zsay(t,&z,after));
                 span=start=q;last_digit=1;continue;
             }
         }

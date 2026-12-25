@@ -508,7 +508,15 @@ static int submit_prediction(S64Tts *t, Model m, int32_t *row, unsigned pad,
 #endif
     int rc = pack_controls(s->h);
     if (rc) return rc;
-    return s64_render_span(t, write, arg, s->hops[ready % (LT_RENDER_DELAY+1)]);
+    /* Delay the pitch control by the same number of predictions as its
+     * audio. Keep this out of the learned contour and voice-03 residual. */
+    unsigned span = s->hops[ready % (LT_RENDER_DELAY+1)];
+    int pitch = (int)(span >> 2);
+    if (pitch && pitch != 6) {
+        /* f0 = 200 * exp(h[0] / 2) in Q27, one semitone = ln(2)/6. */
+        s->h[0] = clamp32((int64_t)s->h[0] + (pitch - 6)*15505440);
+    }
+    return s64_render_span(t, write, arg, span & 3u);
 }
 
 /* Integrate the midpoint coordinate using integer quotient and
@@ -557,6 +565,23 @@ static void timed_input(Model m, int32_t *row, const int32_t *phone,
         int32_t shift = left*curve[c] + right*curve[H+c];
         row[c] = adapt_add(row[c], shift);
     }
+}
+
+/* Level + 1 leaves zero for the speed supplied by the API caller. */
+static inline uint32_t rate_q16(uint32_t fallback, unsigned setting) {
+    if (!setting) return fallback;
+    unsigned level = setting - 1;
+    return level <= 15 ? ((45 + 2*level)*65536u + 37u)/75u
+                       : ((15 + level)*65536u + 15u)/30u;
+}
+
+static inline int pause_ticks(int ticks, unsigned setting) {
+    /* Index zero keeps the predicted pause, as does the neutral p5. */
+    static const uint16_t percent[] = {100,10,20,34,52,74,100,130,165,205,250,300};
+    if (!setting || setting == 6) return ticks;
+    unsigned q16 = (percent[setting]*65536u + 50u) / 100u;
+    int count = (int)(((unsigned)ticks*q16 + 32768u) >> 16);
+    return count > 0 ? count : 1;
 }
 
 int s64_synth(S64Tts *t, uint32_t speed, S64Write write, void *arg) {
@@ -615,13 +640,18 @@ int s64_synth(S64Tts *t, uint32_t speed, S64Write write, void *arg) {
             curve = rcolor[rhotic-1];
             duration = adapt_add(duration, curve[2*H]*16384);
         }
-        int ticks = s64_duration(duration, speed);
+        unsigned control = t->control[i];
+        int ticks = s64_duration(duration, rate_q16(speed, control & LT_SPEED_MASK));
         if (ticks <= 0) return S64_ENET;
 #ifdef LT_CN51
         if (voice && voice->repeat_enabled == 2)
             ticks = digit_frames(t, voice, ticks, i, dial_start, dial_limit);
 #endif
+        /* Only an existing punctuation pause is adjustable. The telephone
+         * join was skipped before timing, including when p10 is active. */
+        if (tag == 3) ticks = pause_ticks(ticks, control >> LT_PAUSE_SHIFT);
         unsigned hops = (unsigned)ticks;
+        unsigned pitch_bits = ((control >> LT_TONE_SHIFT) & 15u) << 2;
         int32_t length = s64_log_duration(hops);
         ToneInput tone = {0};
         if (voice && voice->tone_enabled) tone = tone_input(t, (int)i, length);
@@ -637,7 +667,9 @@ int s64_synth(S64Tts *t, uint32_t speed, S64Write write, void *arg) {
              * hops. Both end on hops-1. Start the first phone at zero. */
             unsigned anchor = origin + 2*k + 1 - (hops & 1);
             if (!(i | k)) anchor = 0;
-            s->hops[s->clock % (LT_RENDER_DELAY+1)] = (uint8_t)(anchor-last);
+            /* Adjacent anchors differ by 0..3 hops, including startup.
+             * Reuse the upper bits of the existing prediction delay ring. */
+            s->hops[s->clock % (LT_RENDER_DELAY+1)] = (uint8_t)(pitch_bits | (anchor-last));
             last = anchor;
             if (voice && voice->tone_enabled) {
                 int32_t value = tone_at(voice, tone, a);

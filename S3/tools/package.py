@@ -72,6 +72,7 @@ def package(output_dir=RELEASES):
                      "tools/check_utmos.py", "tests/board/PROFILE.md",
                      "tests/board/renderer_test.c", "tests/board/validation.txt",
                      "tests/board/quality-independent.csv",
+                     "tests/board/s3.csv", "tests/board/s3-repeats.csv", "tests/board/s3-controls.csv",
                      "tests/board/profile_ops.py", "tests/board/fast.json", "tests/board/measure.py"):
             out.write(ROOT / name, "LtVoxMini-S3/" + name)
         out.write(PAGE, "LtVoxMini-S3/dist/" + PAGE.name)

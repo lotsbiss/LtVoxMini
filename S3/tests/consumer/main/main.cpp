@@ -50,6 +50,58 @@ static size_t check_fixture(const Fixture &f, unsigned i, int64_t &total_us)
     return sink.min_stack;
 }
 
+// Exercise the component wrapper, not a parser in the test harness.
+static void check_controls()
+{
+    auto render = [](const char *text, unsigned speed = 100) {
+        Sink s;
+        ESP_ERROR_CHECK(ltvox_mini_say_voice(text, 2, (65536u * speed + 50) / 100, consume, &s));
+        CHECK(s.count > 0);
+        return s;
+    };
+    auto same = [&](const char *base, const char *tagged, unsigned speed = 100) {
+        const auto a = render(base, speed);
+        const auto b = render(tagged, speed);
+        if (a.count != b.count || a.crc != b.crc) std::printf("Control mismatch: %s\n", tagged);
+        CHECK(a.count == b.count && a.crc == b.crc);
+    };
+    same("你好，Hello.", "你好，[s15][t5][p5]Hello.");
+    same("重庆银行，行吗？", "重[t5]庆银[p5]行[s15]，行吗？");
+    same("Good morning.", "Good mor[s15]ning.");
+    same("[03]左边是13800138000。", "[03]左边是1380[t5]0138000。");
+    same("温度12.5度。", "温度12[p5].5度。");
+    same("你好。", "你[s0][s15][t10][t5][p0][p5]好。");
+    same("[03]左右。", "[t9][s0][p0]【03】[r]左右。", 110);
+    same("[01][t8]早！[03][t8]你好。", "[01][t8]早！【03】你好。");
+    same("[02][*us][s20]AMD 7", "[*us][s20][02]AMD 7");
+    same("读[s30][*py=chong2]重庆", "读[*py=chong2][s30]重庆");
+    same("数[s30][*cn]123元", "数[*cn][s30]123元");
+
+    same("频率[s30] GHz。", "频率 [s30]GHz。");
+    CHECK(render("频率 [s30]GHz。").count < render("频率 GHz。").count);
+
+    const auto plain = render("今天天气不错。");
+    const auto low = render("今天[t0]天气不错。");
+    const auto high = render("今天[t10]天气不错。");
+    CHECK(low.count == plain.count && high.count == plain.count);
+    CHECK(low.crc != plain.crc && high.crc != plain.crc && low.crc != high.crc);
+    CHECK(render("今天[s0]天气不错。").count > plain.count);
+    CHECK(render("今天[s30]天气不错。").count < plain.count);
+    const size_t normal = render("听，听。").count;
+    CHECK(render("听[p0]，听。").count < normal);
+    CHECK(render("听[p10]，听。").count > normal);
+    // Q16 rounding takes the existing ten-frame pause to sixteen frames.
+    CHECK(render("听[p7]，听。").count == normal + 6 * LTVOX_MINI_FRAME_SAMPLES);
+    CHECK(render("你好，[s31]今天。").crc != render("你好，今天。").crc);
+    Sink cancelled;
+    CHECK(ltvox_mini_say("[s15][t5][p5][r]", consume, &cancelled) == ESP_ERR_INVALID_ARG);
+    cancelled.stop = true;
+    CHECK(ltvox_mini_say("今[t9]天天气好。", consume, &cancelled) == ESP_ERR_TIMEOUT);
+    CHECK(cancelled.count == LTVOX_MINI_FRAME_SAMPLES);
+    CHECK(render("今天天气不错。").crc == plain.crc);
+    std::puts("S3 inline controls PASS");
+}
+
 extern "C" void app_main()
 {
     Sink sink;
@@ -106,12 +158,19 @@ extern "C" void app_main()
     for (unsigned v : order)
         ESP_ERROR_CHECK(ltvox_mini_say_voice("左右。", v, 65536, consume, &isolated));
     CHECK(switched.count > 0 && switched.count == isolated.count && switched.crc == isolated.crc);
-    char large[601];
+    check_controls();
+    char large[606];
     for (unsigned i = 0; i < 600; i += 3) std::memcpy(large + i, "好", 3);
     large[600] = 0;
     Sink longer;
     ESP_ERROR_CHECK(ltvox_mini_say(large, consume, &longer));
     CHECK(longer.count > 0);
+    // The inline marker must not change how the overlong Han run is split.
+    std::memmove(large + 305, large + 300, 301);
+    std::memcpy(large + 300, "[s15]", 5);
+    Sink chunked;
+    ESP_ERROR_CHECK(ltvox_mini_say(large, consume, &chunked));
+    CHECK(chunked.count == longer.count && chunked.crc == longer.crc);
     char unbroken[201];
     std::memset(unbroken, 'b', 200);
     unbroken[200] = 0;

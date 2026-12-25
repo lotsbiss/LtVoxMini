@@ -4,6 +4,7 @@
 #include "s64_flash.h"
 #include "width.h"
 #include "adapter.h"
+#include "controls.h"
 #ifdef _MSC_VER
 #define __attribute__(x)
 #endif
@@ -76,7 +77,9 @@ typedef struct {
     uint16_t han[S64_ZH_RUN],pinned[S64_ZH_RUN];
     S64Phones py[S64_ZH_RUN];
     uint8_t flags[S64_ZH_RUN];
-    _Alignas(4) unsigned char normalized[12288];
+    _Alignas(4) unsigned char normalized[7700];
+    LtControls controls;
+    const char *han_start;
     char word[97];
     uint8_t phones[256];
 } S64Text;
@@ -85,7 +88,11 @@ typedef struct {
     const LtSpeaker *speaker;
     unsigned count;
     uint8_t residual03, speaker_index; // speaker_index = 0, 1, 2 for 01, 02, 03.
+    uint16_t active;
     _Alignas(4) uint16_t ids[S64_MAX_IDS];
+    uint16_t control[S64_MAX_IDS]; // Absolute per-phone overrides, zero selects defaults.
+    uint32_t pause_q16;
+    int8_t pitch, render_pitch;
     union { S64Stream net; S64Text front; } work;
 } S64Tts;
 _Static_assert(sizeof(S64Text)<=sizeof(S64Stream),"text must fit in existing scratch");
@@ -93,11 +100,14 @@ enum { S64_OK=0, S64_EVOICE=-1, S64_ETEXT=-2, S64_ELIMIT=-3, S64_ECHAR=-4,
        S64_EPHONE=-5, S64_ENET=-6, S64_ESTOP=-7 };
 int s64_init(S64Tts *t,const void *blob,size_t size);
 int s64_encode(S64Tts *t,const char *utf8);
+int s64_encode_window(S64Tts *,unsigned *);
 int s64_encode_scoped(S64Tts *,const char *,size_t,unsigned *);
 int s64_encode_n(S64Tts *t,const char *utf8,size_t bytes);
 int s64_synth(S64Tts *t,uint32_t speed_q16,S64Write emit,void *user);
 int s64_say_scoped(S64Tts *,const char *,size_t,uint32_t,S64Write,void *,unsigned *);
 int s64_say_n(S64Tts *t,const char *utf8,size_t bytes,uint32_t speed_q16,S64Write emit,void *user);
+int s64_say_text(S64Tts *t,const char *text,const LtSpeaker voices[3],unsigned voice,
+                 uint32_t speed_q16,int pitch,uint32_t pause_q16,S64Write emit,void *user);
 int s64_render_span(S64Tts *t,S64Write emit,void *user,unsigned hops);
 #ifdef __cplusplus
 }

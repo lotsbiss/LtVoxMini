@@ -6,6 +6,7 @@ const html=read('dist/LtVoxMini-S3.html');
 // Check the shipped document separately from the engine's numeric API.
 {
   const markup=html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi,'$1</script>');
+  assert.ok(!markup.includes('<template id="extraControls">'),'Tuning controls must be in the active page');
   const ids=new Map();
   for(const [tag] of markup.matchAll(/<[a-z][^>]*>/gi)){
     const id=/\sid\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1];
@@ -114,7 +115,79 @@ console.log('tag checks passed');
   samePCM(base,render(request));
   console.log('Pitch, timed pauses, telephone joins and cross-segment anchors passed');
 }
- 
+
+// A tuning tag changes one request default at its current phoneme. It
+// must not cause a second voice run, a reset of the context, or a second
+// application of the global knob's scale.
+{
+  const defaults={voice:2,speed:1.1,pitch:-2,pause:1.3};
+  const say=(text,options={})=>render({text,...options});
+  function same(a,b,label){
+    assert.deepEqual(a.anchors,b.anchors,label+' alignment');
+    assert.equal(a.samples.length,b.samples.length,label+' duration');
+    assert.ok(Buffer.from(a.samples.buffer).equals(Buffer.from(b.samples.buffer)),label+' PCM');
+  }
+  const words='今天早上，重庆银行开门了。';
+  const pauses=[10,20,34,52,74,100,130,165,205,250,300];
+  for(const [tag,key,values] of [
+    ['s','speed',Array.from({length:31},(_,i)=>(i<=15?90+4*i:75+5*i)/150)],
+    ['t','pitch',Array.from({length:11},(_,i)=>i-5)],
+    ['p','pause',pauses.map(n=>n/100)]
+  ]){
+    values.forEach((value,i)=>{
+      const mark='['+tag+i+']';
+      same(say(mark+words,defaults),say(words,{...defaults,[key]:value}),mark);
+    });
+  }
+  const letters='重庆银行的行长说，早点回来。';
+  const neutral='重[s15]庆银[t5]行的行[p5]长说，早[r]点回来。';
+  const actual='重庆银行的[s21][t7][p7]行长说，早[r]点回来。';
+  for(const voice of [1,2,3]){
+    const base=say(letters,{voice});
+    same(say(neutral,{voice}),base,'neutral marks inside words '+voice);
+    const changed=say(actual,{voice});
+    assert.equal(changed.anchors.length,base.anchors.length,'tuning must not create new phones');
+    assert.notEqual(changed.crc,base.crc,'tuning must affect the sound');
+    same(say(actual,{...defaults,voice}),say(actual.replace('[r]','[s18][t3][p6]'),{...defaults,voice}),'restore request defaults '+voice);
+  }
+  const full='[s21][t7][p7]';
+  same(say(full+words,defaults),say(words,{speed:1.2,pitch:2,pause:1.65}),'three explicit values');
+  same(say(full+'[r]'+words,defaults),say(words,defaults),'reset before voice');
+  same(say('银[*py=hang2][t5]行，今天[*en][s15]10点。'),say('银[*py=hang2]行，今天[*en]10点。'),'combined reading and tuning');
+  same(say('[*us]10[s15][r]，明天10。'),say('[*us]10，明天10。'),'reset preserves language priority');
+  same(say('[*num][p5]32，[s15][*cn]16。'),say('[*num]32，[*cn]16。'),'numeric readings');
+  const unit=say('频率 [s30]GHz。');
+  same(unit,say('频率[s30] GHz。'),'tuning before English units survives normalization');
+  assert.notEqual(unit.crc,say('频率 GHz。').crc);
+  const multi=say('[*us]'+full+'[01]12，今天见。【03】10，明天见。[02][r]13，后天见。',defaults);
+  const custom={speed:1.2,pitch:2,pause:1.65};
+  const parts=[say('[*us]12，今天见。',{...custom,voice:1}),
+               say('[*us]10，明天见。',{...custom,voice:3}),
+               say('[*us]13，后天见。',defaults)];
+  const joined=Buffer.concat(parts.map(x=>Buffer.from(x.samples.buffer)));
+  assert.ok(Buffer.from(multi.samples.buffer).equals(joined),'voice and language routing with held settings and reset');
+  assert.equal(multi.anchors.at(-1),multi.samples.length);
+  const run='今天天气特别好'.repeat(14)+'，AMD and Sony。';
+  const long=run+'3210 '+run;
+  same(say('[*us]'+full+long,defaults),say('[*us]'+long,custom),'automatic long-text split retains tuning');
+  console.log('All 53 tuning levels, inline continuity, reset and combined tags passed');
+}
+
+// Preserve the full three-paragraph flight lesson and the pre-tuning PCM for
+// each voice. Only the eight original board examples live in data.cases.
+{
+  const flight=html.replace(/\r\n?/g,'\n').match(/<textarea id="flight"[^>]*>([\s\S]*?)<\/textarea>/)[1];
+  assert.equal(flight.length,348);
+  assert.equal(flight.split('\n').length,3);
+  assert.ok(flight.startsWith('欢迎来到周末飞行小课堂！')&&flight.endsWith('下次咱们再飞远一点儿。'));
+  for(const [voice,n,crc] of [[1,996864,'2a263c45'],[2,916224,'6e987375'],[3,1136640,'03bb518d']]){
+    const result=render({text:flight,voice});
+    assert.deepEqual([result.samples.length,result.crc],[n,crc],'flight voice '+voice);
+    assert.equal(result.anchors.at(-1),n);
+  }
+  console.log('Original flight lesson passed for all three voices');
+}
+
 // Compare the actual encoded PCM of a spelling with its explicit letter names.
 {
  const say=text=>render({text,voice:2,speed:1}).samples;

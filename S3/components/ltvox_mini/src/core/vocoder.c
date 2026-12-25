@@ -335,7 +335,11 @@ static void harmonics(int32_t *r,int32_t *im,const int32_t *bands,
 
 static int MINI_HOT render_tick(S64Tts *t,const int32_t *h,S64Write emit,void *arg){
     S64Dsp *d=&t->work.net.dsp;
-    uint64_t step=step_q48(h[0]);
+    // f0 = 200 * exp(log_pitch / 2). One semitone adds 2 ln(2) / 12
+    // in Q27. Change only the oscillator, after midpoint reconstruction.
+    int32_t pitch=h[0];
+    if(t->render_pitch)pitch=sat((int64_t)pitch+t->render_pitch*15505440);
+    uint64_t step=step_q48(pitch);
     if(!step||step>=(UINT64_C(1)<<47))return S64_ENET;
     int32_t voicing=sigmoid_q30(h[1]);
     int32_t *r=d->bank[d->frame&1u].y[0],*im=d->bank[d->frame&1u].y[1];

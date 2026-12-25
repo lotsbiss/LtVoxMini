@@ -43,6 +43,9 @@ int s64_init(S64Tts *t, const void *blob, size_t size) {
     t->speaker = NULL;
     t->speaker_index = 1;
     t->residual03 = 0;
+    t->active = 0;
+    t->pitch = t->render_pitch = 0;
+    t->pause_q16 = S64_SPEED_ONE;
     return S64_OK;
 }
 
@@ -67,26 +70,96 @@ static size_t split_at(const char *text,size_t limit){
     }
     return end?end:stop?stop:han;
 }
-int s64_say_scoped(S64Tts *t,const char *text,size_t left,uint32_t speed_q16,S64Write emit,void *user,unsigned *lang){
-    if(!text||!left)return S64_ETEXT;
+/* Between phrases consume overrides interleaved with whitespace. Only
+ * the original speaker tags and the original size limits may split PCM. */
+static size_t skip_controls(S64Tts *t,const char *text,size_t n){
+    size_t i=0;
+    while(i<n){
+        if(strchr(" \t\r\n",text[i])){++i;continue;}
+        unsigned k=s64_parse_control(text+i,n-i,&t->active);
+        if(!k)break;
+        i+=k;
+    }
+    return i;
+}
+
+int s64_say_scoped(S64Tts *t,const char *text,size_t left,uint32_t speed_q16,
+                   S64Write emit,void *user,unsigned *lang){
+    if(!t||!text||!left)return S64_ETEXT;
     while(left){
-        size_t n=left;
-        int rc;
-        while((rc=s64_encode_scoped(t,text,n,lang))==S64_ELIMIT){
-            n=split_at(text,n>1024?1024:n/2);
+        S64Text *f=&t->work.front;
+        size_t used,n=s64_strip(&f->controls,f->input,text,left,t->active,&used);
+        int rc=used==left?s64_encode_window(t,lang):S64_ELIMIT;
+        size_t limit=used<left?n:n/2;
+        while(rc==S64_ELIMIT){
+            // Match the unmarked input's split policy even for dense tags.
+            n=split_at(f->input,limit);
             if(!n)return S64_ELIMIT;
+            size_t raw=s64_raw_bytes(text,used,n);
+            s64_strip(&f->controls,f->input,text,raw,t->active,&used);
+            rc=s64_encode_window(t,lang);
+            limit=n/2;
         }
         if(rc)return rc;
         rc=s64_synth(t,speed_q16,emit,user);
         if(rc)return rc;
-        text+=n;
-        left-=n;
-        while(left&&(*text==' '||*text=='\t'||*text=='\r'||*text=='\n')){++text;--left;}
+        text+=used;
+        left-=used;
+        size_t extra=skip_controls(t,text,left);
+        text+=extra;left-=extra;
     }
     return S64_OK;
 }
 
 int s64_say_n(S64Tts *t,const char *text,size_t n,uint32_t speed,S64Write emit,void *user){
+    if(!t)return S64_ETEXT;
     unsigned lang=0;
+    t->active=0;t->pitch=0;t->pause_q16=S64_SPEED_ONE;
     return s64_say_scoped(t,text,n,speed,emit,user,&lang);
+}
+
+static unsigned voice_tag(const char *p,size_t n){
+    if(n>=4 && p[0]=='[' && p[1]=='0' && p[2]>='1' && p[2]<='3' && p[3]==']')return 4;
+    if(n>=8 && (uint8_t)*p==0xe3 && !memcmp(p,"【0",4) && p[4]>='1' &&
+       p[4]<='3' && !memcmp(p+5,"】",3))return 8;
+    return 0;
+}
+
+/* Shared board and Web text path. A new call resets all request-local
+ * controls. Speaker changes retain both the language and the overrides. */
+int s64_say_text(S64Tts *t,const char *text,const LtSpeaker voices[3],unsigned voice,
+                 uint32_t speed_q16,int pitch,uint32_t pause_q16,S64Write emit,void *user){
+    if(!t||!text||!voices||!emit||voice<1||voice>3||pitch< -5||pitch>5||
+       pause_q16<6554u||pause_q16>3*S64_SPEED_ONE||
+       speed_q16<S64_SPEED_ONE/2||speed_q16>2*S64_SPEED_ONE)return S64_ETEXT;
+    t->active=0;t->pitch=pitch;t->pause_q16=pause_q16;
+    unsigned lang=0;
+    int spoken=0;
+    const char *p=text,*limit=text+strlen(text);
+    while(p<limit){
+        unsigned k=voice_tag(p,(size_t)(limit-p));
+        if(k){voice=(unsigned)(p[k==4?2:4]-'0');p+=k;continue;}
+        const char *end=p;
+        while(end<limit&&!voice_tag(end,(size_t)(limit-end)))++end;
+        p+=skip_controls(t,p,(size_t)(end-p));
+        while(end-p>=5 && (!memcmp(p,"[*us]",5)||!memcmp(p,"[*zh]",5))){
+            lang=p[2]=='u'?2:1;
+            p+=5;
+            p+=skip_controls(t,p,(size_t)(end-p));
+        }
+        if(p<end){
+            t->speaker=voices+voice-1;
+#ifdef LTVOX_MINI_MIDPOINT
+            t->speaker_index=(uint8_t)(voice-1);
+#endif
+#ifdef LTVOX_MINI_RESIDUAL03
+            t->residual03=voice==3;
+#endif
+            int rc=s64_say_scoped(t,p,(size_t)(end-p),speed_q16,emit,user,&lang);
+            if(rc)return rc;
+            spoken=1;
+        }
+        p=end;
+    }
+    return spoken?S64_OK:S64_ETEXT;
 }

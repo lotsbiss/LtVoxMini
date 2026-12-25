@@ -12,7 +12,7 @@ extern const uint8_t mini_base[],mini_end[],mini_voices_end[];
 extern const LtSpeaker mini_voices[3];
 typedef struct {
     S64Tts engine;
-    char part[1032];
+    char part[LT_TEXT_BYTES+8];
     int64_t last_idle;
     ltvox_mini_output_t sink;
     void *user;
@@ -108,8 +108,37 @@ static size_t split_at(const char *p,size_t limit){
     }
     return end?end:soft?soft:han;
 }
+/* Select windows on the same visible UTF-8 text as an untagged request.
+ * The normalizer rewrites event coordinates, so on a shorter retry strip
+ * again from the original input and commit the new settings only on success. */
+static esp_err_t encode_part(Context *c,const char *s,size_t bytes,unsigned lang,
+                             uint16_t *active,size_t *used){
+    LtControls *controls=&c->engine.work.front.controls;
+    size_t prefix=lang?5:0;
+    char *text=c->part+prefix;
+    if(prefix)memcpy(c->part,lang==2?"[*us]":"[*zh]",5);
+    for(;;){
+        size_t n=s64_strip(controls,text,s,bytes,*active,used);
+        size_t limit=n;
+        if(*used==bytes){
+            uint16_t next=s64_end(controls);
+            if(prefix){
+                for(unsigned j=0;j<controls->count;++j)controls->changes[j].at+=5;
+            }
+            int rc=s64_encode_clean(&c->engine,c->part);
+            if(!rc){*active=next;return ESP_OK;}
+            if(rc!=S64_ELIMIT)return ESP_ERR_INVALID_ARG;
+            limit=n*3/4;
+        }
+        size_t visible=split_at(text,limit);
+        if(!visible)return ESP_ERR_INVALID_SIZE;
+        bytes=s64_raw_bytes(s,*used,visible);
+    }
+}
 static esp_err_t run(Context *c,const char *s,unsigned v,uint32_t speed){
-    bool spoken=false,us=false;
+    uint16_t active=0;
+    bool spoken=false;
+    unsigned lang=0;
     c->last_idle=esp_timer_get_time();
     while(*s){
         int len=tag(s);
@@ -121,21 +150,24 @@ static esp_err_t run(Context *c,const char *s,unsigned v,uint32_t speed){
             ++end;
         }
         while(s<end){
-            while(s<end&&(*s==' '||*s=='\r'||*s=='\n'||*s=='\t'))++s;
-            if(s==end)break;
-            size_t n=end-s;
-            if(n>1024)n=split_at(s,1024);
-            int rc;
-            for(;;){
-                if(!n)return ESP_ERR_INVALID_SIZE;
-                size_t prefix=us?5:0;
-                if(prefix)memcpy(c->part,"[*us]",5);
-                memcpy(c->part+prefix,s,n);c->part[prefix+n]=0;
-                rc=s64_encode(&c->engine,c->part);
-                if(rc!=S64_ELIMIT)break;
-                n=split_at(s,n*3/4);
+            /* A control, like leading whitespace, has no sound of its own.
+             * State continues through voice changes but not into the next call. */
+            while(s<end){
+                if(*s==' '||*s=='\r'||*s=='\n'||*s=='\t'){++s;continue;}
+                /* A reading mode may be followed by a control and a
+                 * speaker switch without any text between them. */
+                if(end-s>=5 && s[0]=='[' && s[1]=='*'){
+                    if(!memcmp(s,"[*us]",5)){lang=2;s+=5;continue;}
+                    if(!memcmp(s,"[*zh]",5)){lang=1;s+=5;continue;}
+                }
+                unsigned k=s64_parse_control(s,(size_t)(end-s),&active);
+                if(!k)break;
+                s+=k;
             }
-            if(rc)return ESP_ERR_INVALID_ARG;
+            if(s==end)break;
+            size_t used=0;
+            esp_err_t e=encode_part(c,s,(size_t)(end-s),lang,&active,&used);
+            if(e!=ESP_OK)return e;
 #ifdef LT_MINI_HOT
             if(c->cached_voice!=v){
                 memcpy(&c->engine.adapter,mini_voices+v-1,sizeof(LtSpeaker));
@@ -148,14 +180,14 @@ static esp_err_t run(Context *c,const char *s,unsigned v,uint32_t speed){
 #ifdef LTVOX_MINI_RESIDUAL03
             c->engine.residual03=v==3;
 #endif
-            rc=s64_synth(&c->engine,speed,emit,c);
+            int rc=s64_synth(&c->engine,speed,emit,c);
             if(rc)return c->status?c->status:ESP_FAIL;
-            for(size_t j=0;j+5<=n;j++){
+            for(size_t j=0;j+5<=used;j++){
                 if(s[j]!='['||s[j+1]!='*')continue;
-                if(!memcmp(s+j,"[*us]",5))us=true;
-                if(!memcmp(s+j,"[*zh]",5))us=false;
+                if(!memcmp(s+j,"[*us]",5))lang=2;
+                if(!memcmp(s+j,"[*zh]",5))lang=1;
             }
-            spoken=true;s+=n;
+            spoken=true;s+=used;
         }
     }
     return spoken?ESP_OK:ESP_ERR_INVALID_ARG;

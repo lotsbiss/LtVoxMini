@@ -7,11 +7,13 @@ static int add(S64Tts *t,unsigned raw){
     if(t->count>=S64_MAX_IDS)return S64_ELIMIT;
     int id=s64_model_id(&t->voice,raw);
     if(id<0)return S64_EPHONE;
+    t->control[t->count]=t->work.front.controls.value;
     t->ids[t->count++]=(uint16_t)id;
     return 0;
 }
 static int dial_join(S64Tts *t){
     if(t->count>=S64_MAX_IDS)return S64_ELIMIT;
+    t->control[t->count]=t->work.front.controls.value;
     t->ids[t->count++]=S64_DIAL_JOIN;
     return 0;
 }
@@ -48,7 +50,7 @@ static int boundary(uint32_t c){return c<65536&&oneof((uint16_t)c,u"，、。！
 static int pin_start(const char *p,int expanded){
     return expanded && *p=='[' && p[1]=='*' && p[2]=='#';
 }
-extern int ltmini_prepare(void *,size_t,const char *,size_t,const char **,unsigned *);
+extern int ltmini_prepare(void *,size_t,const char *,size_t,const char **,unsigned *,LtControls *);
 static int encode_part(S64Tts *t,const char *text,unsigned *lang){
     if(!text||!t)return S64_ETEXT;
     int has_han=0,has_measure=0,has_latin=0,has_symbol=0,needs_unicode=0;
@@ -73,20 +75,26 @@ static int encode_part(S64Tts *t,const char *text,unsigned *lang){
         p+=k;
     }
     const char *p=text;
+    S64Text *front=&t->work.front;
+    LtControls *c=&front->controls;
     const int expand=*lang || needs_unicode || has_measure || (has_symbol&&has_latin&&has_han);
     if(expand){
-        S64Text *front=&t->work.front;
-        int rc=ltmini_prepare(front->normalized,sizeof(front->normalized),text,strlen(text),&p,lang);
+        int rc=ltmini_prepare(front->normalized,sizeof(front->normalized),text,strlen(text),&p,lang,c);
         if(rc<0)return rc==-4?S64_ELIMIT:rc==-5?S64_ECHAR:S64_ETEXT;
     }
     // Non-expanded numbers and units have their own Han-run constructor.
     // The stream reuses this memory, so never inherit a pin from a past run.
     if(!expand)memset(t->work.front.pinned,0,sizeof(t->work.front.pinned));
+    front->han_start=NULL;
+    c->base=p;
+    s64_at(c,p);
     t->count=0;TRY(add(t,1));
     while(*p){
+        s64_at(c,p);
         uint32_t cp=0;int k=utf(p,&cp);
         if(han(cp)||pin_start(p,expand)){
             int n=0;
+            front->han_start=p;
             while(*p){
                 unsigned pin=0;
                 if(pin_start(p,expand)){
@@ -105,6 +113,7 @@ static int encode_part(S64Tts *t,const char *text,unsigned *lang){
                 t->work.front.han[n++]=(uint16_t)cp;p+=k;
             }
             TRY(chinese(t,n));
+            front->han_start=NULL;
         }else if(expand&&cp==31){TRY(dial_join(t));p+=k;}
         else if(boundary(cp)){TRY(pause_id(t));p+=k;}
         else{
@@ -117,6 +126,7 @@ static int encode_part(S64Tts *t,const char *text,unsigned *lang){
             if(!expand){TRY(mixed_run(t,text,start,&p,eng,has_han));}
             else if(eng){TRY(english(t,start,p));}
             else for(const char *it=start;it<p;it++){
+                s64_at(c,it);
                 if(strchr(".,!?;:",(unsigned char)*it))TRY(pause_id(t));
             }
         }
@@ -126,21 +136,30 @@ static int encode_part(S64Tts *t,const char *text,unsigned *lang){
     return add(t,2);
 }
 
-int s64_encode(S64Tts *t,const char *text){
-    unsigned lang=0;
-    return encode_part(t,text,&lang);
+/* Commit language and overrides only after a successful encode. A smaller
+ * retry must begin with exactly the same state as the first attempt. */
+int s64_encode_window(S64Tts *t,unsigned *lang){
+    unsigned next=*lang;
+    int rc=encode_part(t,t->work.front.input,&next);
+    if(!rc){
+        *lang=next;
+        t->active=s64_end(&t->work.front.controls);
+    }
+    return rc;
 }
 int s64_encode_scoped(S64Tts *t,const char *text,size_t n,unsigned *lang){
     if(!t||!text)return S64_ETEXT;
-    if(n>=sizeof(t->work.front.input))return S64_ELIMIT;
-    char *input=t->work.front.input;
-    memcpy(input,text,n);input[n]=0;
-    unsigned next=*lang;
-    int rc=encode_part(t,input,&next);
-    if(!rc)*lang=next;
-    return rc;
+    S64Text *f=&t->work.front;
+    size_t used;
+    s64_strip(&f->controls,f->input,text,n,t->active,&used);
+    if(used!=n)return S64_ELIMIT;
+    return s64_encode_window(t,lang);
 }
 int s64_encode_n(S64Tts *t,const char *text,size_t n){
     unsigned lang=0;
+    if(t){t->active=0;t->pitch=0;t->pause_q16=S64_SPEED_ONE;}
     return s64_encode_scoped(t,text,n,&lang);
+}
+int s64_encode(S64Tts *t,const char *text){
+    return text ? s64_encode_n(t,text,strlen(text)) : S64_ETEXT;
 }
