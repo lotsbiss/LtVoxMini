@@ -14,7 +14,7 @@ idf.py build
 
 也可在双平台源码根目录执行 `idf.py -C S3 build`。应用镜像位于 S3 工程的 `build/LtVoxMini.bin`。示例通过回调核对输出，不驱动扬声器。实板测试条件见[测试说明](tests/board/PROFILE.md)。
 
-**试听**　打开[在线试音室](https://lotsbiss.github.io/LtVoxMini/)，或用浏览器打开随源码提供的[离线试听页](dist/LtVoxMini-S3.html)。双平台包中的路径为 `S3/dist/LtVoxMini-S3.html`，S3 单平台包中的路径为 `dist/LtVoxMini-S3.html`。默认使用 02 声线，可切换声线、调整语速并导出 WAV。操作和重建步骤见[网页说明](web/README.md)。
+**试听**　打开[在线试音室](https://lotsbiss.github.io/LtVoxMini/)，或用浏览器打开随源码提供的[离线试听页](dist/LtVoxMini-S3.html)。双平台包中的路径为 `S3/dist/LtVoxMini-S3.html`，S3 单平台包中的路径为 `dist/LtVoxMini-S3.html`。默认使用 02 声线。网页支持边听边调语速、音调和停顿，按最后的设置导出整篇 WAV。操作和重建步骤见[网页说明](web/README.md)。
 
 **接入已有项目**　复制 [components/ltvox_mini](components/ltvox_mini) 到目标工程的 `components/` 下，把 `ltvox_mini` 加进调用方的 `PRIV_REQUIRES`。详见[组件说明](components/ltvox_mini/README.md)和[公共头文件](components/ltvox_mini/include/ltvox_mini.h)。
 

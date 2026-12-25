@@ -17,7 +17,7 @@
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C8 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-6-1-10 1v14"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8Q6 2.5 8 3.6l12 7.2q2 1.2 0 2.4L8 20.4q-2 1.1-2-1.2Z"/></symbol>
-<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7.5 5.5v13m9-13v13"/></symbol>
+<symbol id="pauseGlyph" viewBox="0 0 24 24"><path stroke-width="5" d="M7.5 5.5v13m9-13v13"/></symbol>
 <symbol id="prev" viewBox="0 0 24 24"><path stroke-width="2.5" d="M5 5v14"/><path fill="currentColor" d="m18 5-10 7 10 7z"/></symbol>
 <symbol id="next" viewBox="0 0 24 24"><path stroke-width="2.5" d="M19 5v14"/><path fill="currentColor" d="m6 5 10 7-10 7z"/></symbol>
 <symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3m4 5v2a4 4 0 0 1-4 4H4m3-3-3 3 3 3"/></symbol>
@@ -47,7 +47,7 @@
 <section class="paper">
 <div class="row"><label for="text">朗读文本</label><nav class="pills" aria-label="示例文本">
 <button data-sample="intro">中英短句</button><button data-sample="dialogue">三人对话</button>
-<button id="sample03" aria-haspopup="dialog" title="打开 03 声线的句尾示例">03 · 左右</button>
+<button data-sample="flight">飞行课堂</button>
 <button id="library" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>例句库</button>
 </nav></div>
 <textarea id="text" spellcheck="false" maxlength="3000" aria-label="朗读文本" placeholder="输入要朗读的中英文文本，按 Ctrl + Enter 试听…"></textarea>
@@ -56,7 +56,7 @@
 <section class="tune" aria-label="语音调节">
 <div class="row">
 <h2><button id="readCtl" aria-haspopup="dialog" title="查看读音标记用法">读音控制<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01"/></svg></button></h2>
-<button id="resetTune" type="button" title="恢复默认语速和播放音量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>恢复默认</button>
+<button id="resetTune" type="button" title="恢复默认语速、音调、停顿和音量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>恢复默认</button>
 </div>
 <div class="readings" role="group" aria-label="读音标记">
 <button data-quick="cn" title="32 读三十二" style="--ink:#158561"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12M6 12h13M4 18h17"/></svg>中文数值</button>
@@ -66,9 +66,13 @@
 <button data-quick="us" title="后续英文优先" style="--ink:#7764b5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6H3v12h7M3 12h6m5 6V6l7 12V6"/></svg>英文优先</button>
 <button id="pinCtl" aria-haspopup="dialog" title="选中汉字并输入拼音和声调" style="--ink:#b96528"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12q7-5 14-1m0-1v10m-4 0h4M6 13v7m3-15 3 2 4-4"/></svg>单字注音</button>
 </div>
-<div class="slots">
+<div class="slots" role="group" aria-label="朗读参数">
 <div class="controlLine"><label for="speed">语速</label><small>0.50–2.00×</small><button id="speedValue" title="恢复 1.00 倍速" aria-label="恢复原速">1.00×</button>
 <input id="speed" type="range" min="50" max="200" step="5" value="100" title="双击恢复原速"></div>
+<div class="controlLine"><label for="pitch">音调</label><small>−5 至 +5</small><button id="pitchValue" title="恢复原调" aria-label="恢复原调">0 半音</button>
+<input id="pitch" type="range" min="-5" max="5" step="1" value="0" title="双击恢复原调"></div>
+<div class="controlLine"><label for="pause">停顿</label><small>0.10–3.00×</small><button id="pauseValue" title="恢复默认停顿" aria-label="恢复默认停顿">1.00×</button>
+<input id="pause" type="range" min="10" max="300" step="10" value="100" title="双击恢复默认停顿"></div>
 <div class="controlLine"><label for="vol">音量</label><small>仅播放</small><button id="volValue" title="恢复 100% 音量" aria-label="恢复播放音量">100%</button>
 <input id="vol" type="range" min="0" max="100" value="100" title="双击恢复播放音量"></div>
 </div></section>
@@ -99,7 +103,7 @@
 <p>页面内嵌 WebAssembly 引擎、共享声学模型、三份声线参数和发音词库。文本和音频均在本机处理。每次最多输入 3,000 个 UTF-16 码元，音频最长 5 分钟。</p>
 <p>用 [01]、[02]、[03] 或【01】、【02】、【03】指定说话人。点单声线可用同一声音朗读全文。去掉声线标签后，可以依次试听三条声线。选中数字或汉字，点“读音控制”查看标记用法。</p>
 <p>合成耗时是浏览器生成本段音频的用时，包含 PCM 整理和校验，不含模型加载、排队与播放。复用已合成音频时保留原次数据。实时率为合成耗时与音频时长之比。网页数据只反映当前设备与浏览器的性能。</p>
-<p>语速会影响合成结果，播放音量不影响下载的 WAV 文件。</p>
+<p>朗读时可调节语速、音调和停顿。新音频准备好后，会从对应的发音位置接着播放。点数值可恢复单项默认值。下载的 WAV 按最后设置合成全文，音量只影响试听。</p>
 <details class="notices">
  <summary>第三方许可与来源</summary>
  <p>LtVox-NOTICE.txt 是上游 LtVox 项目的归属声明。当前组件的文件和配置见 ORIGIN.md。</p>
@@ -119,12 +123,14 @@
 </dialog>
 <dialog id="libraryDlg" aria-labelledby="libTitle">
  <div class="heading"><h2 id="libTitle">例句库</h2><button id="dismiss" aria-label="关闭例句库"><svg><use href="#close"/></svg></button></div>
- <div class="tabs"><button data-tab="0" aria-pressed="true">常用例句 · 8</button><button data-tab="1" aria-pressed="false">多音字 · 280</button><button data-tab="2" aria-pressed="false">03 · 左右</button></div>
- <p id="voiceSizeHint" hidden>例句中的 103 KiB 只计共享声学主干和三份声线参数，不含词典、补帧等数据。</p>
+ <div class="tabs"><button data-tab="0" aria-pressed="true">常用例句 · 9</button><button data-tab="1" aria-pressed="false">多音字 · 280</button></div>
  <label class="search"><svg><use href="#magnifier"/></svg><input type="search" id="search" placeholder="搜索文本或编号" aria-label="搜索文本或编号"></label>
  <div id="examples"></div>
 </dialog>
 <div id="toast" role="alert" hidden></div>
+<textarea id="flight" hidden style="display:none">欢迎来到周末飞行小课堂！今天，我们来试飞这架小飞机。Good morning, pilots! Are you ready for your first flight? 先看看左边的指示灯。Green means go. 绿灯亮了，我们就能出发啦！
+把机头对准风吹来的方向，拿稳机身，轻轻往前跑。Three, two, one, let it go! 看，它飞起来了！先别急着转弯。Keep the wings level. 就这样，稳稳地飞过那棵大树。现在慢慢向左转，跟着草地上的影子绕一圈。
+Time to come home. 调低一点油门，对准前面的跑道。Easy does it. 好，漂亮！What a lovely landing! 把今天的飞行记录保存下来，下次咱们再飞远一点儿。</textarea>
 <script id="assets" type="application/json">@@DATA@@</script>
 <script id="engine">@@ENGINE@@</script>
 <script>@@UI@@</script>

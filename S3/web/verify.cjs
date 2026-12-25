@@ -2,6 +2,26 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8').replace(/^\ufeff/,'');
 const html=read('dist/LtVoxMini-S3.html');
+// A duplicate SVG symbol can shadow a range control in getElementById.
+// Check the shipped document separately from the engine's numeric API.
+{
+  const markup=html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi,'$1</script>');
+  const ids=new Map();
+  for(const [tag] of markup.matchAll(/<[a-z][^>]*>/gi)){
+    const id=/\sid\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1];
+    if(!id)continue;
+    assert.ok(!ids.has(id),'Duplicate document ID: '+id);
+    ids.set(id,tag);
+  }
+  for(const id of ['speed','pitch','pause','vol']){
+    const tag=ids.get(id)||'';
+    assert.match(tag,/^<input\b/i,id+' must be an input');
+    assert.match(tag,/\stype\s*=\s*["']range["']/i,id+' must be a slider');
+    const value=/\svalue\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1];
+    assert.equal(Number(value),id==='pitch'?0:100,id+' default');
+  }
+  console.log('Unique document IDs and four range inputs passed');
+}
 assert.ok(html.includes("Carnegie Mellon University") && html.includes("CMUdict-LICENSE.txt") && html.includes("Apache License"));
 const notices='components/ltvox_mini/licenses/';
 const required=['Apache-2.0.txt','CMUdict-LICENSE.txt','CN6-NOTICE.txt','LtVox-NOTICE.txt','ORIGIN.md','PYPINYIN.txt'];
@@ -57,6 +77,43 @@ for(const [x,y] of [['[*cn]32','三十二'],['[*num]32','三二'],['[*en]10','te
  assert.equal(test(x),test(y),x);
 }
 console.log('tag checks passed');
+
+// A live edit maps the section being heard to the same acoustic token in a
+// separately rendered utterance. Keep both the samples and that mapping honest.
+{
+  const request = {text:'早上好，今天去银行，明天去重庆。', voice:2, speed:1};
+  const base = render(request);
+  const samePCM = (a,b)=>assert.equal(Buffer.compare(Buffer.from(a.samples.buffer),
+                                                     Buffer.from(b.samples.buffer)),0);
+  samePCM(base,render({...request,pitch:0,pause:1}));
+  for(const pitch of [-5,5]){
+    const moved = render({...request,pitch});
+    assert.equal(moved.samples.length,base.samples.length);
+    assert.notEqual(moved.crc,base.crc);
+    assert.deepEqual(moved.anchors,base.anchors);
+  }
+  assert.ok(render({...request,pause:.1}).samples.length < base.samples.length);
+  assert.ok(render({...request,pause:3}).samples.length > base.samples.length);
+  for(const voice of [1,2,3]){
+    const phone = {text:'13800138000',voice,speed:1};
+    const joined = render(phone);
+    samePCM(joined,render({...phone,pause:.1}));
+    samePCM(joined,render({...phone,pause:3}));
+  }
+  const text = '[01]早上好，欢迎光临。【02】Take a seat, please.[03]'+ '请'.repeat(193)+'。';
+  let count;
+  for(const [speed,pitch,pause] of [[1,0,1],[.5,-5,.1],[2,5,3],[1.1,2,.52]]){
+    const {samples,anchors} = render({text,voice:1,speed,pitch,pause});
+    assert.equal(anchors[0],0);
+    assert.equal(anchors.at(-1),samples.length);
+    assert.ok(anchors.length>193 && anchors.every((n,i)=>n%256===0 && (!i||n>=anchors[i-1])));
+    if(count!==undefined)assert.equal(anchors.length,count);
+    count=anchors.length;
+  }
+  // Rendering with defaults again must clear all previous settings.
+  samePCM(base,render(request));
+  console.log('Pitch, timed pauses, telephone joins and cross-segment anchors passed');
+}
  
 // Compare the actual encoded PCM of a spelling with its explicit letter names.
 {

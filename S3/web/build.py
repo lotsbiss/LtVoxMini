@@ -9,6 +9,41 @@ BOARD = ROOT / 'tests/board'
 DEFAULT_WORK = ROOT / 'build/web'
 PAGE = ROOT / 'dist/LtVoxMini-S3.html'
 
+def web_source(src, dst):
+    """Instrument private WASM build inputs. Never modify or patch the board sources."""
+    if src.name not in ('neural.c', 'vocoder.c'):
+        return src
+    text = src.read_text(encoding='utf-8')
+    if src.name == 'neural.c':
+        # Keep the existing skip for contextual telephone joins before scheduling
+        # any audio. Only ordinary, timed boundary phones have tag exactly 3.
+        points = [
+            'if (tag == S64_DIAL_JOIN) continue;',
+            'int ticks = s64_duration(duration, speed);',
+            'unsigned hops = (unsigned)ticks;',
+            'origin += hops;',
+        ]
+        hooks = {
+            points[2]: '\n        if (tag == 3) hops = mini_web_pause(hops);',
+            points[3]: '\n        mini_web_anchor(origin, i+1 == t->count);',
+        }
+    else:
+        points = ['uint64_t step=step_q48(h[0]);']
+        hooks = {}
+    if any(text.count(key) != 1 for key in points) or not all(
+            text.index(a) < text.index(b) for a, b in zip(points, points[1:])):
+        raise SystemExit(f'{src.name}: expected unique timing hooks in source order; review the Web adapter.')
+    if hooks:
+        for key, extra in hooks.items():
+            text = text.replace(key, key + extra)
+    else:
+        text = text.replace(points[0], 'uint64_t step=step_q48(mini_web_pitch(h[0]));')
+    path = dst / ('web_' + src.name)
+    if path.resolve().is_relative_to(SRC.resolve()):
+        raise SystemExit('Use a build directory outside the board component.')
+    path.write_text('#include "tuning.h"\n' + text, encoding='utf-8', newline='\n')
+    return path
+
 def compile_engine(sdk, dst):
     dst.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, TEMP=str(dst), TMP=str(dst), TMPDIR=str(dst))
@@ -31,7 +66,7 @@ def compile_engine(sdk, dst):
     for src in sources + [SRC/'normalize.cpp', HERE/'bridge.c']:
         flags = ['-std=c++17','-fno-rtti','-fno-exceptions','-fno-threadsafe-statics'] if src.suffix=='.cpp' else ['-std=c11']
         obj = dst / (src.stem+'.o')
-        subprocess.run([tool('clang'), *opts, *flags, '-c', src, '-o', obj], check=True, env=env)
+        subprocess.run([tool('clang'), *opts, *flags, '-c', web_source(src, dst), '-o', obj], check=True, env=env)
         objects.append(obj)
     wasm = dst/'mini.wasm'
     subprocess.run([tool('wasm-ld'), '--no-entry', '--export-memory', '--strip-all',
