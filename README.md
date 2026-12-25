@@ -1,10 +1,12 @@
 # LtVoxMini
 
+[**在线试听**](https://lotsbiss.github.io/LtVoxMini/) · [下载离线试听页](https://github.com/lotsbiss/LtVoxMini/releases/latest/download/LtVoxMini-S3.html) · [下载源码、组件和固件](https://github.com/lotsbiss/LtVoxMini/releases/latest)
+
 LtVoxMini 在 ESP32-S3 和 ESP32-C3 上离线合成中英文语音。两个工程均内置三条声线、声学模型和发音词典，接收 UTF-8 文本，流式输出 24 kHz 单声道 PCM16。
 
 ## 快速体验
 
-- **在电脑上试听**　用浏览器直接打开源码中的 [S3/dist/LtVoxMini-S3.html](S3/dist/LtVoxMini-S3.html)，输入 `这台电脑搭载 AMD Ryzen 处理器和 NVIDIA 显卡。`，选择声线和语速即可播放。也可以用“三声线连播”试听同一句话，或导出 WAV。
+- **在浏览器里试听**　打开[三声线试音室](https://lotsbiss.github.io/LtVoxMini/)，输入 `这台电脑搭载 AMD Ryzen 处理器和 NVIDIA 显卡。`，点击“开始朗读”。默认使用 02 声线。可以用“三声线连播”对比同一句话，或下载 WAV。离线使用时，直接打开源码中的 [S3/dist/LtVoxMini-S3.html](S3/dist/LtVoxMini-S3.html)。
 - **在 ESP32-S3 上运行**　[最小示例](S3/main/main.c)通过回调校验合成结果。播放语音时，将回调收到的 PCM 送入自己的音频输出设备。
 - **在 ESP32-C3 上运行**　[GPIO10 PDM 示例](C3/tools/FIRMWARE.md)通过串口接收 UTF-8 文本，串口设为 115200、8N1。看到 `READY` 后，发送 `/demo` 播放三人对话，或发送 `/bench` 静默测速。
 
