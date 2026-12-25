@@ -46,7 +46,7 @@ function createEngine(data) {
     if(!Number.isFinite(speed) || speed<.5 || speed>2 ||
        !Number.isInteger(pitch) || Math.abs(pitch)>5 ||
        !Number.isFinite(pause) || pause<.1 || pause>3 ||
-       api.tune(pitch,Math.round(pause*65536))) throw Error('请检查语速、音高和停顿设置。');
+       api.tune(pitch,Math.round(pause*65536))) throw Error('请检查朗读参数。');
     parts=[]; total=0; anchors=[0]; segmentStart=0;
     let priority="";
     const pieces=text.split(/(\[0[123]\]|【0[123]】)/g);

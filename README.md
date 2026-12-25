@@ -6,7 +6,7 @@ LtVoxMini 在 ESP32-S3 和 ESP32-C3 上离线合成中英文语音。两个工�
 
 ## 快速体验
 
-- **在浏览器里试听**　打开[三声线试音室](https://lotsbiss.github.io/LtVoxMini/)，选择“飞行课堂”，点击“开始朗读”。默认使用 02 声线。可以边听边调语速、音调和停顿，用“三声线连播”对比同一句话，或按最后的设置下载整篇 WAV。离线使用时，直接打开源码中的 [S3/dist/LtVoxMini-S3.html](S3/dist/LtVoxMini-S3.html)。
+- **在浏览器里试听**　打开[三声线试音室](https://lotsbiss.github.io/LtVoxMini/)，选择“飞行课堂”，点击“开始朗读”。默认使用 02 声线。可以边听边调语速，用“三声线连播”对比同一句话，或按最后的语速下载整篇 WAV。离线使用时，直接打开源码中的 [S3/dist/LtVoxMini-S3.html](S3/dist/LtVoxMini-S3.html)。
 - **在 ESP32-S3 上运行**　[最小示例](S3/main/main.c)通过回调校验合成结果。播放语音时，将回调收到的 PCM 送入自己的音频输出设备。
 - **在 ESP32-C3 上运行**　[GPIO10 PDM 示例](C3/tools/FIRMWARE.md)通过串口接收 UTF-8 文本，串口设为 115200、8N1。看到 `READY` 后，发送 `/demo` 播放三人对话，或发送 `/bench` 静默测速。
 

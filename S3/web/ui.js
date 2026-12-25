@@ -386,18 +386,29 @@ seek.oninput=()=>{
   stop();offset=seconds()*Number(seek.value)/1000;
   if(running&&offset<seconds())playReady();else{rest='已暂停';display(rest);draw()}
 };
-const knobs=['speed','pitch','pause','vol'];
+// Keep the extra sliders out of the live DOM until firmware support ships.
+const enableProsody=false;
+if(enableProsody){
+  const extra=$('extraControls');
+  extra.parentElement.classList.add('extended');
+  extra.replaceWith(extra.content);
+}
+const knobs=enableProsody?['speed','pitch','pause','vol']:['speed','vol'];
 function readControls(){
   speed=Number($('speed').value)/100;
-  pitch=Number($('pitch').value);
-  pause=Number($('pause').value)/100;
+  pitch=enableProsody?Number($('pitch').value):0;
+  pause=enableProsody?Number($('pause').value)/100:1;
   const volume=Number($('vol').value);
-  const values=[speed.toFixed(2)+'×',(pitch>0?'+':'')+pitch+' 半音',pause.toFixed(2)+'×',volume+'%'];
-  knobs.forEach((name,i)=>{
+  const values={speed:speed.toFixed(2)+'×',vol:volume+'%'};
+  if(enableProsody){
+    values.pitch=(pitch>0?'+':'')+pitch+' 半音';
+    values.pause=pause.toFixed(2)+'×';
+  }
+  knobs.forEach(name=>{
     const input=$(name);
     input.style.setProperty('--progress',100*(input.value-input.min)/(input.max-input.min)+'%');
-    input.setAttribute('aria-valuetext',values[i]);
-    $(name+'Value').textContent=values[i];
+    input.setAttribute('aria-valuetext',values[name]);
+    $(name+'Value').textContent=values[name];
   });
   if(gain&&gain.gain.value!==volume/100)gain.gain.setTargetAtTime(volume/100,ctx.currentTime,.01);
 }
