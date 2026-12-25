@@ -95,7 +95,8 @@ header{padding-bottom:17px}
 .readings svg{width:17px;height:17px;color:var(--ink)}
 
 .readings button:hover{border-color:#5ab29e}
-.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px}
+.slots{display:grid;grid-template-columns:1fr;gap:5px 18px}
+@media(min-width:601px){.slots.extended{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .controlLine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center}
 .controlLine label{font-size:14px;color:#274842;font-weight:600}.controlLine small{white-space:nowrap;color:#6d837e;font:12px Consolas,monospace}
 .controlLine button{font:600 14px Consolas,monospace;color:#006754;white-space:nowrap}
@@ -177,7 +178,7 @@ svg.icon,.heading svg,.search svg{fill:none;stroke:currentColor;stroke-width:1.8
 .slots{gap:8px 18px}
 .controlLine button{border-radius:6px;padding:3px 4px}
 @media(min-width:791px) and (max-width:1079px){
- .controlLine small{visibility:hidden}
+ .slots.extended .controlLine small{visibility:hidden}
 }
 .controlLine button:hover{background:#e7f6ee}
 .controlLine input{height:25px}
@@ -346,7 +347,7 @@ dialog .heading{display:flex;align-items:center;justify-content:space-between}
 <section class="tune" aria-label="语音调节">
 <div class="row">
 <h2><button id="readCtl" aria-haspopup="dialog" title="查看读音标记用法">读音控制<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01"/></svg></button></h2>
-<button id="resetTune" type="button" title="恢复默认语速、音调、停顿和音量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>恢复默认</button>
+<button id="resetTune" type="button" title="恢复默认语速和音量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg>恢复默认</button>
 </div>
 <div class="readings" role="group" aria-label="读音标记">
 <button data-quick="cn" title="32 读三十二" style="--ink:#158561"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12M6 12h13M4 18h17"/></svg>中文数值</button>
@@ -359,10 +360,12 @@ dialog .heading{display:flex;align-items:center;justify-content:space-between}
 <div class="slots" role="group" aria-label="朗读参数">
 <div class="controlLine"><label for="speed">语速</label><small>0.50–2.00×</small><button id="speedValue" title="恢复 1.00 倍速" aria-label="恢复原速">1.00×</button>
 <input id="speed" type="range" min="50" max="200" step="5" value="100" title="双击恢复原速"></div>
+<template id="extraControls">
 <div class="controlLine"><label for="pitch">音调</label><small>−5 至 +5</small><button id="pitchValue" title="恢复原调" aria-label="恢复原调">0 半音</button>
 <input id="pitch" type="range" min="-5" max="5" step="1" value="0" title="双击恢复原调"></div>
 <div class="controlLine"><label for="pause">停顿</label><small>0.10–3.00×</small><button id="pauseValue" title="恢复默认停顿" aria-label="恢复默认停顿">1.00×</button>
 <input id="pause" type="range" min="10" max="300" step="10" value="100" title="双击恢复默认停顿"></div>
+</template>
 <div class="controlLine"><label for="vol">音量</label><small>仅播放</small><button id="volValue" title="恢复 100% 音量" aria-label="恢复播放音量">100%</button>
 <input id="vol" type="range" min="0" max="100" value="100" title="双击恢复播放音量"></div>
 </div></section>
@@ -393,7 +396,7 @@ dialog .heading{display:flex;align-items:center;justify-content:space-between}
 <p>页面内嵌 WebAssembly 引擎、共享声学模型、三份声线参数和发音词库。文本和音频均在本机处理。每次最多输入 3,000 个 UTF-16 码元，音频最长 5 分钟。</p>
 <p>用 [01]、[02]、[03] 或【01】、【02】、【03】指定说话人。点单声线可用同一声音朗读全文。去掉声线标签后，可以依次试听三条声线。选中数字或汉字，点“读音控制”查看标记用法。</p>
 <p>合成耗时是浏览器生成本段音频的用时，包含 PCM 整理和校验，不含模型加载、排队与播放。复用已合成音频时保留原次数据。实时率为合成耗时与音频时长之比。网页数据只反映当前设备与浏览器的性能。</p>
-<p>朗读时可调节语速、音调和停顿。新音频准备好后，会从对应的发音位置接着播放。点数值可恢复单项默认值。下载的 WAV 按最后设置合成全文，音量只影响试听。</p>
+<p>朗读时可实时调节语速。新音频准备好后，会从对应的发音位置接着播放。点数值可恢复单项默认值。下载的 WAV 按最后的语速合成全文，音量只影响试听。</p>
 <details class="notices">
  <summary>第三方许可与来源</summary>
  <p>LtVox-NOTICE.txt 是上游 LtVox 项目的归属声明。当前组件的文件和配置见 ORIGIN.md。</p>
@@ -817,7 +820,7 @@ Time to come home. 调低一点油门，对准前面的跑道。Easy does it. �
     if(!Number.isFinite(speed) || speed<.5 || speed>2 ||
        !Number.isInteger(pitch) || Math.abs(pitch)>5 ||
        !Number.isFinite(pause) || pause<.1 || pause>3 ||
-       api.tune(pitch,Math.round(pause*65536))) throw Error('请检查语速、音高和停顿设置。');
+       api.tune(pitch,Math.round(pause*65536))) throw Error('请检查朗读参数。');
     parts=[]; total=0; anchors=[0]; segmentStart=0;
     let priority="";
     const pieces=text.split(/(\[0[123]\]|【0[123]】)/g);
@@ -1234,18 +1237,29 @@ seek.oninput=()=>{
   stop();offset=seconds()*Number(seek.value)/1000;
   if(running&&offset<seconds())playReady();else{rest='已暂停';display(rest);draw()}
 };
-const knobs=['speed','pitch','pause','vol'];
+// Keep the extra sliders out of the live DOM until firmware support ships.
+const enableProsody=false;
+if(enableProsody){
+  const extra=$('extraControls');
+  extra.parentElement.classList.add('extended');
+  extra.replaceWith(extra.content);
+}
+const knobs=enableProsody?['speed','pitch','pause','vol']:['speed','vol'];
 function readControls(){
   speed=Number($('speed').value)/100;
-  pitch=Number($('pitch').value);
-  pause=Number($('pause').value)/100;
+  pitch=enableProsody?Number($('pitch').value):0;
+  pause=enableProsody?Number($('pause').value)/100:1;
   const volume=Number($('vol').value);
-  const values=[speed.toFixed(2)+'×',(pitch>0?'+':'')+pitch+' 半音',pause.toFixed(2)+'×',volume+'%'];
-  knobs.forEach((name,i)=>{
+  const values={speed:speed.toFixed(2)+'×',vol:volume+'%'};
+  if(enableProsody){
+    values.pitch=(pitch>0?'+':'')+pitch+' 半音';
+    values.pause=pause.toFixed(2)+'×';
+  }
+  knobs.forEach(name=>{
     const input=$(name);
     input.style.setProperty('--progress',100*(input.value-input.min)/(input.max-input.min)+'%');
-    input.setAttribute('aria-valuetext',values[i]);
-    $(name+'Value').textContent=values[i];
+    input.setAttribute('aria-valuetext',values[name]);
+    $(name+'Value').textContent=values[name];
   });
   if(gain&&gain.gain.value!==volume/100)gain.gain.setTargetAtTime(volume/100,ctx.currentTime,.01);
 }
