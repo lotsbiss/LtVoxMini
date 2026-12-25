@@ -1,0 +1,127 @@
+# CMUdict 1.1.3. Quantities, sentence words, action verbs.
+# lowercase key, TAB, space-separated model phones
+about	AX0 B AW1 T
+again	AX0 G EH1 N
+am	AE1 M
+an	AE1 N
+and	AX0 N D
+are	AA1 R
+as	AE1 Z
+at	AE1 T
+billion	B IH1 L Y AX0 N
+bit	B IH1 T
+bits	B IH1 T S
+by	B AY1
+can	K AE1 N
+cent	S EH1 N T
+cents	S EH1 N T S
+close	K L OW1 Z
+could	K UH1 D
+date	D EY1 T
+day	D EY1
+did	D IH1 D
+do	D UW1
+dollar	D AA1 L XR0
+dollars	D AA1 L XR0 Z
+dot	D AA1 T
+down	D AW1 N
+eight	EY1 T
+eighty	EY1 T IY0
+eleven	IH0 L EH1 V AX0 N
+fifteen	F IH0 F T IY1 N
+fifty	F IH1 F T IY0
+five	F AY1 V
+for	F AO1 R
+forty	F AO1 R T IY0
+four	F AO1 R
+frame	F R EY1 M
+frames	F R EY1 M Z
+from	F R AH1 M
+gigabyte	G IH1 G AX0 B AY2 T
+gigabytes	G IH1 G AX0 B AY2 T S
+go	G OW1
+good	G UH1 D
+has	HH AE1 Z
+hash	HH AE1 SH
+have	HH AE1 V
+he	HH IY1
+her	HH ER1
+here	HH IY1 R
+his	HH IH1 Z
+hour	AW1 XR0
+hours	AW1 XR0 Z
+how	HH AW1
+hundred	HH AH1 N D R AX0 D
+if	IH1 F
+in	IH0 N
+is	IH1 Z
+it	IH1 T
+kilobyte	K IH1 L OW0 B AY2 T
+megabyte	M EH1 G AX0 B AY2 T
+megabytes	M EH1 G AX0 B AY2 T S
+million	M IH1 L Y AX0 N
+millisecond	M IH1 L IH0 S EH2 K AX0 N D
+minus	M AY1 N AX0 S
+new	N UW1
+nice	N AY1 S
+nine	N AY1 N
+ninety	N AY1 N T IY0
+no	N OW1
+not	N AA1 T
+now	N AW1
+of	AH1 V
+oh	OW1
+on	AA1 N
+one	W AH1 N
+our	AW1 XR0
+per	P ER1
+percent	P XR0 S EH1 N T
+plus	P L AH1 S
+point	P OY1 N T
+read	R IY1 D
+risk	R IH1 S K
+say	S EY1
+second	S EH1 K AX0 N D
+seconds	S EH1 K AX0 N D Z
+seven	S EH1 V AX0 N
+seventy	S EH1 V AX0 N T IY0
+she	SH IY1
+should	SH UH1 D
+six	S IH1 K S
+sixteen	S IH0 K S T IY1 N
+sixty	S IH1 K S T IY0
+speak	S P IY1 K
+ten	T EH1 N
+that	DH AE1 T
+the	DH AX0
+there	DH EH1 R
+they	DH EY1
+thirty	TH ER1 D IY2
+this	DH IH1 S
+thousand	TH AW1 Z AX0 N D
+three	TH R IY1
+to	T UW1
+today	T AX0 D EY1
+tomorrow	T AX0 M AA1 R OW2
+trillion	T R IH1 L Y AX0 N
+twelve	T W EH1 L V
+twenty	T W EH1 N T IY0
+two	T UW1
+up	AH1 P
+us	AH1 S
+use	Y UW1 Z
+was	W AA1 Z
+wave	W EY1 V
+we	W IY1
+what	W AH1 T
+where	W EH1 R
+will	W IH1 L
+with	W IH1 DH
+would	W UH1 D
+year	Y IH1 R
+years	Y IH1 R Z
+yes	Y EH1 S
+yesterday	Y EH1 S T XR0 D EY2
+you	Y UW1
+your	Y AO1 R
+zero	Z IH1 R OW0

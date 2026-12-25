@@ -1,0 +1,12 @@
+build*/
+sdkconfig
+sdkconfig.old
+/dist/*
+!/dist/LtVoxMini-S3.html
+/Releases/
+*.zip
+*.log
+__pycache__/
+*.py[cod]
+managed_components/
+.work/

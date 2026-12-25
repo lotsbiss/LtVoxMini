@@ -1,0 +1,8 @@
+LtVoxMini for ESP32-C3
+Copyright 2026 lotsbiss and the LtVox contributors.
+
+The ESP32-C3 integration, RV32IMC kernels and PDM example are distributed
+with the Apache License, Version 2.0. Retain the notices in
+components/ltvox_mini/licenses for text processing, pronunciation
+dictionaries and model resources. Third-party material remains
+under its respective terms. See the included LICENSE.

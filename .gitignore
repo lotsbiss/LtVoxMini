@@ -1,0 +1,13 @@
+/Releases/
+/build*/
+*.zip
+*.log
+*.tmp
+*.bak
+*.swp
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+build*/
+sdkconfig
+sdkconfig.old
+managed_components/
+__pycache__/
+*.py[cod]
+*.log
+.work/
+/local/
+/dist/
+/Releases/
+*.zip

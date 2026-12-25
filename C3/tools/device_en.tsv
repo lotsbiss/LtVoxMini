@@ -1,0 +1,300 @@
+# CMUdict 1.1.3. Device prompt input words in the training split.
+# lowercase key, TAB, space-separated model phones
+abnormal	AE0 B N AO1 R M AX0 L
+access	AE1 K S EH2 S
+activate	AE1 K T AX0 V EY2 T
+activated	AE1 K T AX0 V EY2 T IH0 D
+activation	AE2 K T AX0 V EY1 SH AX0 N
+adapter	AX0 D AE1 P T XR0
+address	AE1 D R EH2 S
+administrator	AX0 D M IH1 N AX0 S T R EY2 T XR0
+afternoon	AE2 F T XR0 N UW1 N
+all	AO1 L
+assistant	AX0 S IH1 S T AX0 N T
+attempt	AX0 T EH1 M P T
+attention	AX0 T EH1 N SH AX0 N
+authentication	AO0 TH EH2 N T AX0 K EY1 SH AX0 N
+auto	AO1 T OW0
+available	AX0 V EY1 L AX0 B AX0 L
+back	B AE1 K
+batteries	B AE1 T XR0 IY0 Z
+be	B IY1
+begin	B IH0 G IH1 N
+board	B AO1 R D
+brightness	B R AY1 T N AX0 S
+calibrate	K AE1 L AX0 B R EY2 T
+calibration	K AE2 L AX0 B R EY1 SH AX0 N
+canceled	K AE1 N S AX0 L D
+cancelled	K AE1 N S AX0 L D
+cannot	K AE1 N AA0 T
+celsius	S EH1 L S IY0 AX0 S
+charge	CH AA1 R JH
+charged	CH AA1 R JH D
+chinese	CH AY0 N IY1 Z
+chip	CH IH1 P
+clear	K L IH1 R
+cleared	K L IH1 R D
+closed	K L OW1 Z D
+code	K OW1 D
+compatible	K AX0 M P AE1 T AX0 B AX0 L
+complete	K AX0 M P L IY1 T
+completed	K AX0 M P L IY1 T AX0 D
+configuration	K AX0 N F IH2 G Y XR0 EY1 SH AX0 N
+configure	K AX0 N F IH1 G Y XR0
+connected	K AX0 N EH1 K T IH0 D
+connecting	K AX0 N EH1 K T IH0 NG
+connections	K AX0 N EH1 K SH AX0 N Z
+contact	K AA1 N T AE2 K T
+continuous	K AX0 N T IH1 N Y UW0 AX0 S
+countdown	K AW1 N T D AW2 N
+critical	K R IH1 T IH0 K AX0 L
+damaged	D AE1 M AX0 JH D
+danger	D EY1 N JH XR0
+daylight	D EY1 L AY2 T
+days	D EY1 Z
+deactivated	D IY2 AE1 K T IH0 V EY2 T IH0 D
+degree	D IH0 G R IY1
+degrees	D IH0 G R IY1 Z
+delete	D IH0 L IY1 T
+deleted	D IH0 L IY1 T AX0 D
+deleting	D IH0 L IY1 T IH0 NG
+denied	D IH0 N AY1 D
+destination	D EH2 S T AX0 N EY1 SH AX0 N
+detected	D IH0 T EH1 K T AX0 D
+detection	D IH0 T EH1 K SH AX0 N
+devices	D IH0 V AY1 S AX0 Z
+disable	D IH0 S EY1 B AX0 L
+disabled	D IH0 S EY1 B AX0 L D
+discharge	D IH0 S CH AA1 R JH
+disconnect	D IH0 S K AX0 N EH1 K T
+disconnected	D IH2 S K AX0 N EH1 K T IH0 D
+disconnecting	D IH2 S K AX0 N EH1 K T IH0 NG
+distance	D IH1 S T AX0 N S
+done	D AH1 N
+door	D AO1 R
+double	D AH1 B AX0 L
+dry	D R AY1
+eighth	EY1 T TH
+emergency	IH0 M ER1 JH AX0 N S IY0
+enable	EH0 N EY1 B AX0 L
+english	IH1 NG G L IH0 SH
+enough	IH0 N AH1 F
+enter	EH1 N T XR0
+entered	EH1 N T XR0 D
+established	IH0 S T AE1 B L IH0 SH T
+evening	IY1 V N IH0 NG
+exit	EH1 G Z IH0 T
+factory	F AE1 K T XR0 IY0
+fahrenheit	F EH1 R AX0 N HH AY2 T
+failure	F EY1 L Y XR0
+fast	F AE1 S T
+fifth	F IH1 F TH
+files	F AY1 L Z
+finished	F IH1 N IH0 SH T
+first	F ER1 S T
+format	F AO1 R M AE2 T
+found	F AW1 N D
+fourth	F AO1 R TH
+free	F R IY1
+front	F R AH1 N T
+full	F UH1 L
+fully	F UH1 L IY0
+function	F AH1 NG K SH AX0 N
+hands	HH AE1 N D Z
+high	HH AY1
+hold	HH OW1 L D
+hotspot	HH AA1 T S P AA2 T
+idle	AY1 D AX0 L
+important	IH2 M P AO1 R T AX0 N T
+incorrect	IH2 N K XR0 EH1 K T
+initialized	IH2 N IH1 SH AX0 L AY2 Z D
+insert	IH2 N S ER1 T
+inserted	IH2 N S ER1 T AX0 D
+installation	IH2 N S T AX0 L EY1 SH AX0 N
+installed	IH2 N S T AO1 L D
+into	IH1 N T UW0
+its	IH1 T S
+language	L AE1 NG G W AX0 JH
+lens	L EH1 N Z
+level	L EH1 V AX0 L
+light	L AY1 T
+lights	L AY1 T S
+like	L AY1 K
+listening	L IH1 S AX0 N IH0 NG
+little	L IH1 T AX0 L
+loaded	L OW1 D IH0 D
+lock	L AA1 K
+locked	L AA1 K T
+login	L AO1 G IH2 N
+logout	L AO1 G AW2 T
+lost	L AO1 S T
+manual	M AE1 N Y UW0 AX0 L
+message	M EH1 S AX0 JH
+meter	M IY1 T XR0
+meters	M IY1 T XR0 Z
+missing	M IH1 S IH0 NG
+moment	M OW1 M AX0 N T
+motion	M OW1 SH AX0 N
+motor	M OW1 T XR0
+music	M Y UW1 Z IH0 K
+muted	M Y UW1 T IH0 D
+my	M AY1
+name	N EY1 M
+nearby	N IH1 R B AY1
+need	N IY1 D
+next	N EH1 K S T
+night	N AY1 T
+normal	N AO1 R M AX0 L
+notifications	N OW2 T AX0 F AX0 K EY1 SH AX0 N Z
+number	N AH1 M B XR0
+off	AO1 F
+ok	OW1 K EY1
+okay	OW2 K EY1
+only	OW1 N L IY0
+operation	AA2 P XR0 EY1 SH AX0 N
+out	AW1 T
+overheat	OW1 V XR0 HH IY2 T
+overheating	OW1 V XR0 HH IY2 T IH0 NG
+pair	P EH1 R
+paired	P EH1 R D
+pairing	P EH1 R IH0 NG
+paused	P AO1 Z D
+permission	P XR0 M IH1 SH AX0 N
+playing	P L EY1 IH0 NG
+plug	P L AH1 G
+plugged	P L AH1 G D
+poor	P UW1 R
+position	P AX0 Z IH1 SH AX0 N
+powered	P AW1 XR0 D
+powering	P AW1 XR0 IH0 NG
+previous	P R IY1 V IY0 AX0 S
+problem	P R AA1 B L AX0 M
+process	P R AA1 S EH2 S
+processing	P R AA1 S EH0 S IH0 NG
+program	P R OW1 G R AE2 M
+protection	P R AX0 T EH1 K SH AX0 N
+proximity	P R AA0 K S IH1 M AX0 T IY0
+pull	P UH1 L
+push	P UH1 SH
+rain	R EY1 N
+ranging	R EY1 N JH IH0 NG
+rate	R EY1 T
+really	R IH1 L IY0
+rear	R IH1 R
+reboot	R IY0 B UW1 T
+recharge	R IY0 CH AA1 R JH
+recognition	R EH2 K AX0 G N IH1 SH AX0 N
+recognized	R EH1 K AX0 G N AY2 Z D
+reconnect	R IY0 K AX0 N EH1 K T
+reconnecting	R IY0 K AX0 N EH1 K T IH0 NG
+record	R AX0 K AO1 R D
+recorded	R AX0 K AO1 R D IH0 D
+recovery	R IH0 K AH1 V R IY0
+refuse	R AX0 F Y UW1 Z
+refused	R AX0 F Y UW1 Z D
+relay	R IY1 L EY2
+release	R IY0 L IY1 S
+remaining	R IH0 M EY1 N IH0 NG
+repeat	R IH0 P IY1 T
+replace	R IY2 P L EY1 S
+reset	R IY0 S EH1 T
+response	R IH0 S P AA1 N S
+restore	R IH0 S T AO1 R
+resume	R IH0 Z UW1 M
+retry	R IY0 T R AY1
+robot	R OW1 B AA2 T
+room	R UW1 M
+running	R AH1 N IH0 NG
+safely	S EY1 F L IY0
+safety	S EY1 F T IY0
+save	S EY1 V
+saved	S EY1 V D
+scan	S K AE1 N
+scanning	S K AE1 N IH0 NG
+searching	S ER1 CH IH0 NG
+select	S AX0 L EH1 K T
+selected	S AX0 L EH1 K T IH0 D
+sentence	S EH1 N T AX0 N S
+service	S ER1 V AX0 S
+setting	S EH1 T IH0 NG
+setup	S EH1 T AH2 P
+seventh	S EH1 V AX0 N TH
+shut	SH AH1 T
+shutdown	SH AH1 T D AW2 N
+silence	S AY1 L AX0 N S
+silent	S AY1 L AX0 N T
+sixth	S IH1 K S TH
+sleep	S L IY1 P
+slow	S L OW1
+sound	S AW1 N D
+space	S P EY1 S
+speakers	S P IY1 K XR0 Z
+stable	S T EY1 B AX0 L
+state	S T EY1 T
+station	S T EY1 SH AX0 N
+status	S T AE1 T AX0 S
+stopped	S T AA1 P T
+strength	S T R EH1 NG K TH
+success	S AX0 K S EH1 S
+successful	S AX0 K S EH1 S F AX0 L
+successfully	S AX0 K S EH1 S F AX0 L IY0
+supply	S AX0 P L AY1
+support	S AX0 P AO1 R T
+supported	S AX0 P AO1 R T IH0 D
+switching	S W IH1 CH IH0 NG
+sync	S IH1 NG K
+synchronized	S IH1 NG K R AX0 N AY2 Z D
+synchronizing	S IH1 NG K R AX0 N AY2 Z IH0 NG
+system	S IH1 S T AX0 M
+tap	T AE1 P
+tell	T EH1 L
+tenth	T EH1 N TH
+testing	T EH1 S T IH0 NG
+thank	TH AE1 NG K
+thanks	TH AE1 NG K S
+their	DH EH1 R
+them	DH EH1 M
+these	DH IY1 Z
+third	TH ER1 D
+timed	T AY1 M D
+timeout	T AY1 M AW2 T
+timer	T AY1 M XR0
+toggle	T AA1 G AX0 L
+token	T OW1 K AX0 N
+touch	T AH1 CH
+track	T R AE1 K
+try	T R AY1
+turn	T ER1 N
+turned	T ER1 N D
+turning	T ER1 N IH0 NG
+unable	AX0 N EY1 B AX0 L
+unit	Y UW1 N AX0 T
+unplug	AX0 N P L AH1 G
+unplugged	AX0 N P L AH1 G D
+unsuccessful	AH2 N S AX0 K S EH1 S F AX0 L
+updated	AX0 P D EY1 T IH0 D
+updating	AX0 P D EY1 T IH0 NG
+upgrade	AX0 P G R EY1 D
+upgrading	AX0 P G R EY1 D IH0 NG
+user	Y UW1 Z XR0
+users	Y UW1 Z XR0 Z
+vacuum	V AE1 K Y UW0 M
+vibration	V AY0 B R EY1 SH AX0 N
+voice	V OY1 S
+wait	W EY1 T
+waiting	W EY1 T IH0 NG
+wake	W EY1 K
+want	W AA1 N T
+water	W AO1 T XR0
+weak	W IY1 K
+weather	W EH1 DH XR0
+welcome	W EH1 L K AX0 M
+were	W ER1
+wet	W EH1 T
+when	W EH1 N
+who	HH UW1
+why	W AY1
+wired	W AY1 XR0 D
+working	W ER1 K IH0 NG
+write	R AY1 T
+wrong	R AO1 NG

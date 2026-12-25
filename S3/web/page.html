@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data:; style-src 'unsafe-inline'; media-src blob:; connect-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ff6229' rx='7'/%3E%3Cpath d='M7 13v6m6-12v18m6-15v12m6-8v4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>LtVoxMini · ESP32-S3 · 离线试听</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 34 32"><path d="M2 13v6m7-12v18m7-23v28m7-21v14m7-10v6" stroke-width="4" /></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C8 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-6-1-10 1v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8Q6 2.5 8 3.6l12 7.2q2 1.2 0 2.4L8 20.4q-2 1.1-2-1.2Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7.5 5.5v13m9-13v13"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path stroke-width="2.5" d="M5 5v14"/><path fill="currentColor" d="m18 5-10 7 10 7z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path stroke-width="2.5" d="M19 5v14"/><path fill="currentColor" d="m6 5 10 7-10 7z"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3m4 5v2a4 4 0 0 1-4 4H4m3-3-3 3 3 3"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><path d="M2 12h1m4-5v10m5-14v18m5-14v10m4-5h1" stroke-width="2.3"/></symbol>
+<symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.1M9 9h.1M13 9h.1M17 9h.1M5 12h.1M9 12h.1M13 12h.1M17 12h.1M8 15h8"/></symbol>
+</defs></svg>
+<div class="shell">
+<header>
+ <div class="brand"><svg><use href="#logo"/></svg><span>LtVox<b>Mini</b></span><em>ESP32-S3</em></div>
+ <div class="headerTools"><span class="online" id="online">离线运行</span>
+ <button id="save" disabled><svg><use href="#download"/></svg>导出 WAV</button></div>
+</header>
+<main>
+<section class="deck" aria-label="磁带播放器">
+ <div class="display"><span class="indicator"><i></i><span id="state" role="status">加载中</span></span><span class="rate">24 kHz · 16 bit</span></div>
+ <div id="art" aria-hidden="true"><svg viewBox="0 0 600 365" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="case" x2=".1" y2="1"><stop stop-color="#555754"/><stop offset=".35" stop-color="#3e403f"/><stop offset="1" stop-color="#262828"/></linearGradient>
+ <linearGradient id="shell" x2=".1" y2="1"><stop stop-color="#868682"/><stop offset=".5" stop-color="#353737"/><stop offset="1" stop-color="#474845"/></linearGradient>
+ <linearGradient id="paper" x2=".05" y2="1"><stop stop-color="#fffae9"/><stop offset="1" stop-color="#e9e4d6"/></linearGradient>
+ <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#cacbc7"/><stop offset=".46" stop-color="#696a68"/><stop offset=".73" stop-color="#a9a8a3"/><stop offset="1" stop-color="#343537"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#050605"/><stop offset=".26" stop-color="#292624"/><stop offset=".78" stop-color="#211c19"/><stop offset="1" stop-color="#090908"/></linearGradient>
+ <pattern id="grip" x="0" y="0" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 0h4" stroke="#0d1010" stroke-width="3" opacity=".75"/><path d="M0 2h4" stroke="#757672" opacity=".6"/></pattern>
+ <pattern id="line" x="0" y="0" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M1 0v8" stroke="#0d1010" stroke-width="2" opacity=".6"/></pattern>
+ <path id="tooth" d="M-6-35h12l-1 12H-5z" fill="#e4e0d5"/>
+ <g id="hub">
+   <circle r="45" fill="#0c0d0c" stroke="#5b5850" stroke-width="2"/>
+   <circle r="41" fill="#d9d5ca" stroke="#f7f4e9" stroke-width="2"/>
+   <circle r="35.5" fill="#2b2b29" stroke="#75736f" stroke-width="2"/>
+   <circle r="26" fill="#141513" stroke="#080807" stroke-width="3"/>
+   <use href="#tooth" transform="rotate(0)"/><use href="#tooth" transform="rotate(60)"/><use href="#tooth" transform="rotate(120)"/><use href="#tooth" transform="rotate(180)"/><use href="#tooth" transform="rotate(240)"/><use href="#tooth" transform="rotate(300)"/>
+   <path d="M-27-27a38 38 0 0 1 26-11" fill="none" stroke="#fff" stroke-width="2"/>
+ </g>
+ <g id="screw"><circle r="10" fill="#141514" stroke="#676861"/><circle r="7.2" fill="url(#metal)"/><path d="M-5 0h10M0-5V5" stroke="#20211f" stroke-width="3"/></g>
+ <g id="hole"><circle r="11.5" fill="url(#metal)"/><circle cy="-1" r="10.5" fill="#0e0e0e"/><circle r="7.5" fill="#191b1a"/></g>
+ <rect id="sticker" x="38" y="31" width="524" height="229" rx="10"/>
+ <clipPath id="labelClip"><use href="#sticker"/></clipPath>
+ <clipPath id="tapeClip"><rect x="227" y="126" width="146" height="63" rx="7"/></clipPath>
+</defs>
+<rect x="5" y="10" width="590" height="350" rx="22" fill="#070707"/>
+<rect x="5" y="4" width="590" height="350" rx="21" fill="url(#case)" stroke="url(#shell)" stroke-width="3"/>
+<rect x="12" y="11" width="576" height="333" rx="16" stroke="#191b1b" fill="none" stroke-width="1.6"/>
+<rect x="15" y="14" width="570" height="328" rx="15" fill="url(#grip)" opacity=".61"/>
+<rect x="33" y="26" width="534" height="240" rx="14" fill="#191b1b" stroke="#575854"/>
+<use href="#sticker" fill="url(#paper)"/>
+<g clip-path="url(#labelClip)">
+  <path d="M38 103H562V217H38Z" fill="var(--accent)"/>
+  <path d="M38 103H562V117H38Z" fill="#ffefd5" opacity=".3"/>
+  <path d="M38 198H562V217H38Z" fill="#45170b" opacity=".19"/>
+  <path d="M38 182H562M38 190H562M38 197H562" stroke="#ffeedb" stroke-width="3"/>
+  <path d="M350 31l-60 72h18l61-72zm27 0-60 72h18l60-72zm27 0-60 72h18l60-72z" fill="var(--accent)"/>
+</g>
+<g fill="#232522" font-family="Arial,sans-serif" font-weight="900">
+ <rect x="57" y="49" width="38" height="37" rx="5"/><path d="M64 65v6m6-12v18m6-23v28m6-21v14m6-10v6" stroke="#fff7e3" stroke-linecap="round" stroke-width="3.4"/>
+ <text x="109" y="79" font-size="36" letter-spacing="-1.8">LtVoxMini</text>
+ <text x="457" y="63" font-size="15" text-anchor="end" letter-spacing="1">VOX</text>
+ <path d="M429 71h28m-28 5h28m-28 5h28" stroke="#232522" stroke-width="2"/>
+ <text id="tapeNumber" x="539" y="89" font-size="65" text-anchor="end" letter-spacing="-3">02</text>
+ <text id="tapeSpeed" x="58" y="246" font-size="19" letter-spacing="1.5">1.00×</text>
+ <text x="541" y="246" font-size="18" text-anchor="end" letter-spacing="1">S3 • 24K</text>
+</g>
+<rect x="100" y="99" width="400" height="119" rx="56" fill="#0a0b0a" stroke="#e7dec7" stroke-width="4"/>
+<rect x="104" y="103" width="392" height="111" rx="55" fill="url(#case)" stroke="#494a47" stroke-width="2"/>
+<g transform="translate(163,158)"><g class="wheel"><use href="#hub"/></g></g>
+<g transform="translate(437,158)"><g class="wheel"><use href="#hub"/></g></g>
+<rect x="226" y="125" width="148" height="65" rx="8" fill="#484746" stroke="#818079" stroke-width="2"/>
+<g clip-path="url(#tapeClip)">
+ <rect x="227" y="126" width="146" height="63" fill="url(#glass)"/>
+ <circle cx="162" cy="158" r="138" fill="#17110f" stroke="#4b3630" stroke-width="3" id="tapeL"/>
+ <circle cx="438" cy="158" r="84" fill="#17110f" stroke="#4b3630" stroke-width="3" id="tapeR"/>
+ <path d="M227 126h146v23l-146 15z" fill="white" opacity=".065"/>
+</g>
+<path d="M234 182v-11M245 182v-6M256 182v-6M267 182v-11M278 182v-6M289 182v-6M300 182v-11M311 182v-6M322 182v-6M333 182v-11M344 182v-6M355 182v-6M366 182v-11" stroke="#ccc6ae" stroke-width="2"/>
+<path d="M265 237h70" stroke="url(#metal)" stroke-width="6" stroke-linecap="round"/>
+<path d="M87 354l25-68q2-6 11-6h354q9 0 11 6l25 68z" fill="url(#case)" stroke="#191a19" stroke-width="4"/>
+<path d="M92 352l25-64q0-3 9-3h348q8 0 9 3l25 64" stroke="#747571" stroke-width="1.5" fill="none"/>
+<path d="M101 350l23-58h352l23 58z" fill="url(#line)" opacity=".4"/>
+<path d="M204 353v-28h22v28m148 0v-28h22v28" fill="#171918"/>
+<use href="#hole" x="156" y="329"/><use href="#hole" x="444" y="329"/>
+<use href="#screw" transform="translate(300 305) rotate(-14)"/>
+<use href="#screw" transform="translate(25 24) rotate(31)"/><use href="#screw" transform="translate(575 24) rotate(18)"/>
+<use href="#screw" transform="translate(25 329) rotate(9)"/><use href="#screw" transform="translate(575 329) rotate(-21)"/>
+</svg></div>
+ <div class="timeline">
+   <canvas id="wave" height="120" aria-hidden="true"></canvas>
+   <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放进度">
+ </div>
+ <div class="times"><span id="pos">0:00.0</span><span id="info"></span><span id="duration">0:00.0</span></div>
+ <div class="controls">
+  <button id="loop" title="单句循环" aria-label="单句循环" aria-pressed="false"><svg><use href="#repeat"/></svg></button>
+  <div class="transport">
+   <button id="prevBtn" title="上一句并播放" aria-label="上一句并播放"><svg><use href="#prev"/></svg></button>
+   <button id="playBtn" title="播放" aria-label="播放"><svg><use id="playIcon" href="#play"/></svg></button>
+   <button id="nextBtn" title="下一句并播放" aria-label="下一句并播放"><svg><use href="#next"/></svg></button>
+  </div>
+  <div class="volume"><button id="volBtn" aria-expanded="false" title="音量" aria-label="音量"><svg><use href="#speaker"/></svg></button>
+  <div class="volPop" hidden><input type="range" id="vol" min="0" max="100" value="100" aria-label="音量"><output id="volValue">100%</output></div></div>
+ </div>
+</section>
+<section class="settings" aria-label="试听设置">
+ <div class="heading"><h1>试听文本</h1>
+  <div class="textActions"><button id="readCtl" aria-haspopup="dialog">读音控制</button><button id="library" aria-haspopup="dialog"><svg><use href="#book"/></svg>例句库</button></div>
+ </div>
+ <div class="paper">
+  <textarea id="text" title="[*py=hang2]行  ·  [*zh] 中文优先  ·  [*us] 英文优先  ·  [*cn]32  [*en]10  [*num]32" aria-label="试听文本" maxlength="3000" placeholder="试试 银[*py=hang2]行，[*cn]32，[*us]10" spellcheck="false"></textarea>
+  <div class="textTools"><span id="exampleName"></span><button id="sample03" aria-haspopup="dialog" title="打开 03 声线的句尾示例">03 · 左右</button><span id="count"></span><button id="clear" aria-label="清空文本" title="清空文本"><svg><use href="#close"/></svg></button></div>
+ </div>
+ <div class="field"><h2 id="voiceTitle">声线</h2>
+  <div class="voices" role="group" aria-labelledby="voiceTitle">
+  <button data-voice="1" aria-pressed="false"><b>01</b>男声</button>
+  <button data-voice="2" aria-pressed="true"><b>02</b>明亮女声</button>
+  <button data-voice="3" aria-pressed="false"><b>03</b>柔和女声</button>
+  </div>
+ </div>
+ <div class="speed"><label for="speed">语速</label><input id="speed" type="range" min="50" max="200" step="5" value="100"><button id="speedValue" aria-label="恢复原速" title="恢复 1.00 倍速">1.00×</button></div>
+ <button id="trio" aria-pressed="false" title="依次播放 01、02、03 声线"><svg><use href="#stack"/></svg><span id="trioLabel">三声线连播</span></button>
+</section>
+</main>
+<footer><span>LtVoxMini · 三声线<span class="sep">/</span>本地合成，文本不上传</span>
+<span class="keys"><svg><use href="#keyboard"/></svg>空格 播放或暂停<span class="sep">/</span>Ctrl + Enter 重新合成</span></footer>
+<details class="notices">
+ <summary>第三方许可与来源</summary>
+ <p>LtVox-NOTICE.txt 是上游 LtVox 项目的归属声明。当前组件的文件和配置见 ORIGIN.md。</p>
+ <pre>@@NOTICES@@</pre>
+</details>
+</div>
+<dialog id="pronDlg" aria-labelledby="pronTitle">
+ <div class="heading"><h1 id="pronTitle">读音控制</h1><button id="pronClose" aria-label="关闭读音控制"><svg><use href="#close"/></svg></button></div>
+ <h2>数字读法</h2>
+ <p>选中数字或把光标放在数字前。只改这一个数。</p>
+ <div class="tagrow"><button data-set="cn">中文数值<small>32 → 三十二</small></button><button data-set="en">英文数值<small>10 → ten</small></button><button data-set="num">逐位读<small>32 → 三二</small></button></div>
+ <h2>语言优先级</h2><p>从光标处生效，直到下一个语言标记。每次合成默认中文优先。</p>
+ <div class="tagrow"><button data-set="zh">中文优先<small>[*zh]</small></button><button data-set="us">英文优先<small>[*us]</small></button></div>
+ <h2>单字注音</h2><p>选中一个汉字或将光标放在字前。声调用 1 到 5 表示，5 为轻声，ü 可用 v。</p>
+ <form id="pinForm"><span id="pinChar"></span><input id="pinInput" placeholder="例如 hang2" autocomplete="off" aria-label="拼音与声调" maxlength="7" required pattern="[a-zA-ZüÜ]{1,6}[1-5]"><button>插入注音</button></form>
+ <div id="pronHint" role="status"></div>
+</dialog>
+<dialog id="libraryDlg" aria-labelledby="libTitle">
+ <div class="heading"><h1 id="libTitle">例句库</h1><button id="dismiss" aria-label="关闭例句库"><svg><use href="#close"/></svg></button></div>
+ <div class="tabs"><button data-tab="0" aria-pressed="true">常用例句 · 8</button><button data-tab="1" aria-pressed="false">多音字 · 280</button><button data-tab="2" aria-pressed="false">03 · 左右</button></div>
+ <p id="voiceSizeHint" hidden>例句中的 103 KiB 只计共享声学主干和三份声线参数，不含词典、补帧等数据。</p>
+ <label class="search"><svg><use href="#magnifier"/></svg><input type="search" id="search" placeholder="搜索文本或编号" aria-label="搜索文本或编号"></label>
+ <div id="examples"></div>
+</dialog>
+<div id="toast" role="alert" hidden></div>
+<script id="assets" type="application/json">@@DATA@@</script>
+<script id="engine">@@ENGINE@@</script>
+<script>@@UI@@</script>
+</body></html>

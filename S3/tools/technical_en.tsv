@@ -1,0 +1,293 @@
+# CMUdict 1.1.3, product pronunciations and project letter names.
+# lowercase key, TAB, space-separated model phones
+a	EY1
+acer	EY1 S XR0
+adobe	AX0 D OW1 B IY0
+airpods	EH1 R P AA2 D Z
+alarm	AX0 L AA1 R M
+alert	AX0 L ER1 T
+amazon	AE1 M AX0 Z AA2 N
+amplifier	AE1 M P L AX0 F AY2 XR0
+analog	AE1 N AX0 L AO2 G
+android	AE1 N D R OY2 D
+apple	AE1 P AX0 L
+arduino	AA2 R D UW0 IY1 N OW0
+asus	EY0 S UW1 S
+audio	AO1 D IY0 OW0
+b	B IY0
+backup	B AE1 K AH2 P
+bandwidth	B AE1 N D W IH0 D TH
+battery	B AE1 T XR0 IY0
+benchmark	B EH1 N CH M AA2 R K
+binary	B AY1 N XR0 IY0
+bios	B AY1 AA2 S
+bluetooth	B L UW1 T UW2 TH
+boot	B UW1 T
+broadcom	B R AO1 D K AA2 M
+browser	B R AW1 Z XR0
+button	B AH1 T AX0 N
+c	S IY0
+cable	K EY1 B AX0 L
+camera	K AE1 M XR0 AX0
+cancel	K AE1 N S AX0 L
+canon	K AE1 N AX0 N
+capacity	K AX0 P AE1 S AX0 T IY0
+card	K AA1 R D
+channel	CH AE1 N AX0 L
+charger	CH AA1 R JH XR0
+charging	CH AA1 R JH IH0 NG
+chatgpt	CH AE1 T JH IY2 P IY2 T IY2
+check	CH EH1 K
+chrome	K R OW1 M
+chromebook	K R OW1 M B UH2 K
+clock	K L AA1 K
+cloud	K L AW1 D
+cmake	S IY1 M EY2 K
+codec	K OW1 D EH2 K
+command	K AX0 M AE1 N D
+computer	K AX0 M P Y UW1 T XR0
+connect	K AX0 N EH1 K T
+connection	K AX0 N EH1 K SH AX0 N
+console	K AA1 N S OW0 L
+control	K AX0 N T R OW1 L
+cuda	K UW1 D AX0
+current	K ER1 AX0 N T
+d	D IY0
+data	D EY1 T AX0
+database	D EY1 T AX0 B EY2 S
+debug	D IY0 B AH1 G
+default	D IH0 F AO1 L T
+delay	D IH0 L EY1
+dell	D EH1 L
+desktop	D EH1 S K T AA2 P
+developer	D IH0 V EH1 L AX0 P XR0
+device	D IH0 V AY1 S
+digital	D IH1 JH AX0 T AX0 L
+display	D IH0 S P L EY1
+document	D AA1 K Y AX0 M EH0 N T
+download	D AW1 N L OW2 D
+drive	D R AY1 V
+driver	D R AY1 V XR0
+e	IY1
+eighteen	EY2 T IY1 N
+enabled	EH0 N EY1 B AX0 L D
+epson	EH1 P S AX0 N
+error	EH1 R XR0
+espidf	IY1 EH1 S P IY0 AY1 D IY0 EH1 F
+espressif	EH0 S P R EH1 S IH0 F
+ethernet	IY1 TH XR0 N EH2 T
+example	IH0 G Z AE1 M P AX0 L
+f	EH1 F
+failed	F EY1 L D
+file	F AY1 L
+firefox	F AY1 XR0 F AA2 K S
+firmware	F ER1 M W EH2 R
+flash	F L AE1 SH
+folder	F OW1 L D XR0
+formatted	F AO1 R M AE2 T IH0 D
+fourteen	F AO2 R T IY1 N
+freertos	F R IY1 AA1 R T IY0 OW1 EH1 S
+g	JH IY0
+geforce	JH IY1 F AO2 R S
+gib	G IH1 B
+gigabit	G IH1 G AX0 B IH2 T
+gigabits	G IH1 G AX0 B IH2 T S
+gigahertz	G IH1 G AX0 HH ER2 T S
+github	G IH1 T HH AH2 B
+google	G UW1 G AX0 L
+h	EY1 CH
+hardware	HH AA1 R D W EH2 R
+headset	HH EH1 D S EH2 T
+hello	HH AX0 L OW1
+hertz	HH ER1 T S
+huawei	W AA1 W EY2
+i	AY1
+icloud	AY1 K L AW1 D
+initialization	IH0 N IH2 SH AX0 L AX0 Z EY1 SH AX0 N
+initializing	IH0 N IH1 SH AX0 L AY2 Z IH0 NG
+input	IH1 N P UH2 T
+install	IH2 N S T AO1 L
+intel	IH1 N T EH2 L
+internet	IH1 N T XR0 N EH2 T
+invalid	IH0 N V AE1 L IH0 D
+ios	AY1 OW1 EH1 S
+ipad	AY1 P AE2 D
+iphone	AY1 F OW2 N
+j	JH EY0
+java	JH AA1 V AX0
+javascript	JH AA1 V AX0 S K R IH2 P T
+jlink	JH EY0 L IH1 NG K
+jpeg	JH EY1 P EH2 G
+json	JH EY1 S AX0 N
+k	K EY1
+keyboard	K IY1 B AO2 R D
+kib	K IH1 B
+kilobit	K IH1 L AX0 B IH2 T
+kilobits	K IH1 L AX0 B IH2 T S
+kilobytes	K IH1 L AX0 B AY2 T S
+kilohertz	K IH1 L AX0 HH ER2 T S
+kindle	K IH1 N D AX0 L
+l	EH1 L
+laptop	L AE1 P T AA2 P
+latency	L EY1 T AX0 N S IY0
+left	L EH1 F T
+lenovo	L AX0 N OW1 V OW0
+link	L IH1 NG K
+linux	L IH1 N AX0 K S
+loading	L OW1 D IH0 NG
+local	L OW1 K AX0 L
+logitech	L AA1 JH IH0 T EH2 K
+low	L OW1
+ltvox	EH1 L T IY0 V AA1 K S
+ltvoxmini	EH1 L T IY0 V AA1 K S M IH1 N IY0
+ltvoxpro	EH1 L T IY0 V AA1 K S P R OW1
+m	EH1 M
+macbook	M AE1 K B UH2 K
+macintosh	M AE1 K AX0 N T AO2 SH
+macos	M AE1 K OW1 EH1 S
+mediatek	M IY1 D IY0 AX0 T EH2 K
+megabit	M EH1 G AX0 B IH2 T
+megabits	M EH1 G AX0 B IH2 T S
+megahertz	M EH1 G AX0 HH ER2 T S
+memory	M EH1 M XR0 IY0
+mib	M IH1 B
+microphone	M AY1 K R AX0 F OW2 N
+micropython	M AY1 K R OW0 P AY1 TH AA2 N
+microsoft	M AY1 K R OW0 S AO2 F T
+milliseconds	M IH1 L IH0 S EH2 K AX0 N D Z
+mini	M IH1 N IY0
+minute	M IH1 N AX0 T
+minutes	M IH1 N AX0 T S
+mobile	M OW1 B AX0 L
+mode	M OW1 D
+monitor	M AA1 N AX0 T XR0
+morning	M AO1 R N IH0 NG
+motorola	M OW2 T XR0 OW1 L AX0
+mouse	M AW1 S
+mute	M Y UW1 T
+n	EH1 N
+network	N EH1 T W ER2 K
+nineteen	N AY2 N T IY1 N
+nintendo	N IH0 N T EH1 N D OW0
+nokia	N OW1 K IY0 AX0
+notification	N OW2 T AX0 F AX0 K EY1 SH AX0 N
+nvidia	EH0 N V IH1 D IY0 AX0
+o	OW1
+offline	AO1 F L AY2 N
+oneplus	W AH1 N P L AH2 S
+online	AO1 N L AY2 N
+open	OW1 P AX0 N
+openai	OW1 P AX0 N EY1 AY1
+opengl	OW1 P AX0 N JH IY0 EH1 L
+openwrt	OW1 P AX0 N D AH1 B AX0 L Y UW1 AA1 R T IY0
+opera	AA1 P R AX0
+oracle	AO1 R AX0 K AX0 L
+output	AW1 T P UH2 T
+p	P IY0
+panasonic	P AE2 N AX0 S AA1 N IH0 K
+password	P AE1 S W ER2 D
+pause	P AO1 Z
+philips	F IH1 L IH0 P S
+phone	F OW1 N
+pixel	P IH1 K S AX0 L
+playback	P L EY1 B AE2 K
+please	P L IY1 Z
+port	P AO1 R T
+power	P AW1 XR0
+press	P R EH1 S
+printer	P R IH1 N T XR0
+processor	P R AA1 S EH2 S XR0
+profile	P R OW1 F AY2 L
+prompt	P R AA1 M P T
+pypi	P AY1 P IY1 AY1
+python	P AY1 TH AA2 N
+pytorch	P AY1 T AO2 R CH
+q	K Y UW1
+qualcomm	K W AA1 L K AA2 M
+r	AA1 R
+radeon	R EY1 D IY0 AA2 N
+raspberry	R AE1 Z B EH2 R IY0
+readme	R IY1 D M IY1
+ready	R EH1 D IY0
+realme	R IY1 L M IY1
+realtek	R IY1 L T EH2 K
+rebooting	R IY0 B UW1 T IH0 NG
+recording	R AX0 K AO1 R D IH0 NG
+redmi	R EH1 D M IY2
+remote	R IH0 M OW1 T
+restart	R IY0 S T AA1 R T
+right	R AY1 T
+risc	R IH1 S K
+riscv	R IH1 S K F AY1 V
+router	R UW1 T XR0
+ryzen	R AY1 Z AX0 N
+s	EH1 S
+safari	S AX0 F AA1 R IY0
+sample	S AE1 M P AX0 L
+samsung	S AE1 M S AH2 NG
+sandisk	S AE1 N D IH2 S K
+saving	S EY1 V IH0 NG
+screen	S K R IY1 N
+seagate	S IY1 G EY2 T
+sensor	S EH1 N S XR0
+serial	S IH1 R IY2 AX0 L
+server	S ER1 V XR0
+settings	S EH1 T IH0 NG Z
+seventeen	S EH2 V AX0 N T IY1 N
+sharp	SH AA1 R P
+signal	S IH1 G N AX0 L
+snapdragon	S N AE1 P D R AE2 G AX0 N
+software	S AO1 F T W EH2 R
+sony	S OW1 N IY0
+speaker	S P IY1 K XR0
+speed	S P IY1 D
+standby	S T AE1 N D B AY2
+start	S T AA1 R T
+stereo	S T EH1 R IY0 OW2
+stop	S T AA1 P
+storage	S T AO1 R AX0 JH
+surface	S ER1 F AX0 S
+switch	S W IH1 CH
+t	T IY0
+temperature	T EH1 M P R AX0 CH XR0
+terabyte	T EH1 R AX0 B AY2 T
+terabytes	T EH1 R AX0 B AY2 T S
+terahertz	T EH1 R AX0 HH ER2 T S
+terminal	T ER1 M AX0 N AX0 L
+tesla	T EH1 S L AX0
+test	T EH1 S T
+thinkpad	TH IH1 NG K P AE2 D
+thirteen	TH ER2 T IY1 N
+thread	TH R EH1 D
+time	T AY1 M
+toshiba	T OW0 SH IY1 B AX0
+typescript	T AY1 P S K R IH2 P T
+u	Y UW0
+ubuntu	UH0 B UH1 N T UW0
+ultrabook	AH1 L T R AX0 B UH2 K
+unmute	AX0 N M Y UW1 T
+unpaired	AX0 N P EH1 R D
+update	AX0 P D EY1 T
+upload	AH1 P L OW2 D
+v	V IY0
+version	V ER1 ZH AX0 N
+video	V IH1 D IY0 OW0
+virtual	V ER1 CH UW0 AX0 L
+voltage	V OW1 L T AX0 JH
+volume	V AA1 L Y UW0 M
+w	D AH1 B AX0 L Y UW1
+warning	W AO1 R N IH0 NG
+webassembly	W EH1 B AX0 S EH1 M B L IY0
+wechat	W IY1 CH AE1 T
+wifi	W AY1 F AY2
+windows	W IH1 N D OW0 Z
+wireless	W AY1 R L IH0 S
+world	W ER1 L D
+x	EH1 K S
+xbox	EH1 K S B AA2 K S
+xiaomi	SH AW1 M IY2
+xtensa	EH0 K S T EH1 N S AX0
+y	W AY1
+yaml	Y AE1 M AX0 L
+youtube	Y UW1 T UW2 B
+z	Z IY1

@@ -1,0 +1,14 @@
+LtVoxMini · ESP32-C3
+
+LtVoxMini 的三条声线共用一个声学模型，每条声线有独立的适配参数。中文和英文词典的许可见 PYPINYIN.txt 和 CMUdict-LICENSE.txt。Apache 2.0 许可全文见 Apache-2.0.txt。
+
+LtVoxMini 的中文前端改编自 LtVox 的 ESP32-S3 实现。本项目调整了口语读音、声调和数字规范化规则。相关文件为 src/core/normalize.inc、src/core/normalize.cpp 和 src/core/context_rules.h。
+LtVox 轻语，Copyright 2026 lotsbiss and the LtVox contributors. Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+本项目的多音字量化分类器由 LtVoxMini 实现，数据来源包括 G2pM 项目的 Chinese Polyphone with Pinyin 数据集和本地语料。
+K. Park and S. Lee, A Neural Grapheme-to-Phoneme Conversion Package for Mandarin Chinese Based on a New Open Benchmark Dataset, Interspeech 2020.
+https://github.com/kakaobrain/g2pm/tree/170526efad0a3ef9b55a9ad4579f73218f9be06c
+Apache License, Version 2.0.
+
+三条声线的素材来自 LtVox 项目，相关归属见 LtVox-NOTICE.txt。本组件与 PDM 示例不含参考录音、外部语料库或教师模型。

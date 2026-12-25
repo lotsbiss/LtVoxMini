@@ -1,0 +1,5 @@
+#define PACKED_SCALES 1
+#define EXTRA_TOK 6
+#define BAND_DEPTH 5
+#define PULSE 0
+#define VOICE_LENGTH 114100
